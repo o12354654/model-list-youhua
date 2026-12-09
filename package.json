@@ -35,6 +35,10 @@
     "@deepseek-ai/cordis": "~4.1.0"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/o12354654/model-list-youhua.git"
+  },
   "devDependencies": {
     "esbuild": "^0.28.2"
   }
