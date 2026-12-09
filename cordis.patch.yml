@@ -1,0 +1,24 @@
+# Bundle patch applied to the profile after every bundle layer.
+#
+# Two things happen here:
+#
+# 1. Insert this bundle's plugin row (`insert:` — a bare top-level row can only
+#    PATCH an entry that already exists, so it would silently do nothing).
+#    The row is what actually runs `index.js` in the host and `client.js` in
+#    the browser; being listed in `dsh.profile.bundles` only contributes this
+#    patch layer.
+#
+# 2. Take over the composer model seat (`conversation.input.model`). A slot's
+#    child declarations are owned by the entry that registers it, and the
+#    stock selector owns `conversation.input.model.options` /
+#    `conversation.input.model.label` — so the stock seat has to step aside.
+#    Everything it provided is re-provided by this bundle: the seat (with the
+#    same two child slots), the `/model` popup command and the
+#    `modelDirectories` service.
+- insert:
+    - id: model-list-layered
+      name: dsh-model-list-layered
+
+- id: ui-model-selection
+  name: '@deepseek-ai/dsh-client-ui-model-selection'
+  disabled: true
