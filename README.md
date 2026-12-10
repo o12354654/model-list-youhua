@@ -7,7 +7,7 @@
 - 点「模型」→ 先列出已接入的供应商（右侧是该供应商的模型数量）→ 点一个供应商 → 列出它的模型 → 点模型即切换。
 - 模型页顶部有「返回」行，`Esc` / `Shift+Tab` 也能退回供应商列表。
 - 「推理等级」这一行仍按官方默认放在根菜单，选完模型后照旧在根菜单里选。
-- 根菜单里除「模型」这一项外，其余与官方一致；下方多一行「模型列表优化」开关：
+- 根菜单里除「模型」这一项外，其余与官方一致；下方多一行「启用模型列表优化」开关：
   - 开（默认）：上面的分层选择；
   - 关：完全回到官方的一屏平铺列表（供应商分组标题 + 搜索框）。
 
@@ -24,7 +24,7 @@
   `disabled: true`，本插件用 `src/client/` 里那份源码（同一份目录服务、`/model`
   命令、座位组件）完整替代它。
 - `src/client/` 是从官方包拷出来的源码，改动只有三处：分层 pane（`ModelSelect.tsx`）、
-  「模型列表优化」开关（`LayeredToggle.tsx` + `layered.ts`）、以及两份须内联的依赖
+  「启用模型列表优化」开关（`LayeredToggle.tsx` + `layered.ts`）、以及两份须内联的依赖
   （`clsx.ts`、`weak-map-with-values.ts`，因为浏览器模块表不提供它们）。
 
 ## 构建
@@ -38,7 +38,16 @@ node build.mjs      # 产出 client.js（浏览器 bundle，含内联 CSS）
 
 ## 安装
 
-用 DSH 的插件管理装本地目录（`plugin_manager install_bundle`，target 指向本目录）。装完需要
+已发布到 npm，直接装：
+
+```bash
+dsh plugin add dsh-model-list-layered
+```
+
+> `dsh plugin add` 只解析**发布满 24 小时**的最新版（pnpm 的行为）。刚发的版本要立刻试，
+> 写明确版本号：`dsh plugin add dsh-model-list-layered@0.1.0`。
+
+也可以装本地目录（`plugin_manager install_bundle`，target 指向本目录）。装完需要
 **重启 DSH**：bundle 只有进了 `dsh.profile.bundles` 才会被组合，而新的组合在宿主启动时生效。
 
 `cordis.patch.yml` 里有两件事缺一不可：
@@ -48,9 +57,70 @@ node build.mjs      # 产出 client.js（浏览器 bundle，含内联 CSS）
    （漏了这一行，官方选择器被停用、本插件又没起来，模型入口会整个消失）。
 2. `- id: ui-model-selection / disabled: true` —— 让官方选择器让位。
 
-装好重启后，输入框左上角「模型」菜单里会多出「模型列表优化」开关。
+装好重启后，输入框左上角「模型」菜单里会多出「启用模型列表优化」开关。
 
-## 回滚
+## 为什么必须接管官方选择器（不能「共存兜底」）
 
-删掉 `cordis.patch.yml` 里 `ui-model-selection` 那条 `disabled: true`（或卸载本插件），
-刷新页面即恢复官方模型选择器。
+曾考虑过更温和的做法：官方保持启用，本插件用更低的 `priority` 影子覆盖同一个座位 —— 正常时用我们的界面，我们加载失败时官方自动顶上。实测（独立 DSH_HOME + 独立 profile + 独立端口的隔离实例，读浏览器 console 原文）这条路走不通，有三道闸：
+
+1. **子槽声明独占**。`SlotCore.register` 会检查每个 `children` 键是否已有存活的声明者，有就抛
+   `slot "conversation.input.model.label" is already declared (by …)`。这条检查既不认
+   `priority`，也不认 registrant —— 同一个子槽不可能被两个 entry 声明。
+2. **single 座位的 `priority` 只能「换人」，不能「兜底」**。`priority` 确实支持，不同 priority
+   可以共存（低者渲染），同 priority 才冲突并提示
+   `register at a different priority to shadow it (lowest renders)`；但第 1 条与它无关。
+3. **locale 命名空间唯一**。官方已占用 `model` 命名空间，重复注册直接
+   `locale namespace "model" already has locale "zh"` —— 本插件在注册座位之前就挂了。
+
+而 `conversation.input.model.options` 正是「启用智能体团队协作」「模式切换」「启用模型列表优化」三行的挂载点，不声明它等于放弃这三行。所以只剩一条路：停用官方 entry，由本插件完整重提供（座位 + 两个子槽 + `/model` 命令 + `modelDirectories` 服务）。
+
+代价是显式的：**没有「官方兜底」这层保险**。兜底只能靠卸载（见下）。
+
+## 与其它「基于官方模型列表」插件的兼容性
+
+因为本插件接管了 `conversation.input.model` 座位并停用了官方 entry，第三方插件与它的关系只有三类：
+
+### 1. 完全兼容：只往子槽里加行
+
+最常见的扩展方式是往 `conversation.input.model.options`（或 `.label`）注册**条目**——例如官方的「启用智能体团队协作」、codex 的「模式切换」、本插件的「启用模型列表优化」。这类插件注册的是 entry，不是声明 children，所以照常渲染，不需要任何适配（本次已在真实会话里验证这三行并存）。
+
+### 2. 会激活失败：自己也想占座位或声明子槽
+
+| 写法 | 真实报错 |
+|---|---|
+| 自己也声明 `conversation.input.model` 的 `children` | `slot "conversation.input.model.label" is already declared (by an entry in "conversation.input.model" (WC))` |
+| 以相同 priority（默认 0）注册座位 | `single slot "conversation.input.model" already has a registration at priority 0 … register at a different priority to shadow it (lowest renders)` |
+| 复用 locale 命名空间 `model` | `locale namespace "model" already has locale "zh"` |
+| 自己注册 `/model` 斜杠命令 | 与本插件重提供的 `/model` 冲突 |
+
+报错会出现在客户端 console，形如 `dsh-xxx: failed: Error: …`，并且 boot 时多一行 `warning: 1 entry did not activate`。
+
+### 3. 会静默失效：依赖官方包的实现细节
+
+- 用 `require('@deepseek-ai/dsh-client-ui-model-selection')` 之类直接 import 官方选择器模块：官方 entry 已被 `disabled`，浏览器模块表里也不提供这个包，运行时会走不到。
+- 按官方 CSS Module 的哈希类名、或按官方组件的 DOM 结构写样式覆盖 / 自动化脚本：本插件的类名由自己的构建生成，这类选择器会失效，需要改成本插件根节点的类名。
+
+### 冲突时的处理
+
+1. 先看 console 里是哪一类报错：出现 `(WC)` 或 `already declared` 就是「座位/子槽被占」，出现 `priority` 就是「同优先级抢座」。
+2. 二选一，不要试图同时启用两套模型列表：
+   - 保留本插件 → 禁用冲突插件；
+   - 保留冲突插件 → 在插件面板禁用本插件，并清掉 profile `cordis.patch.yml` 里 `ui-model-selection / disabled: true` 两行（见下一节），否则官方选择器不会回来。
+3. 若冲突插件只加一行、却必须与本插件共存，请让它只注册 entry、不要声明 `children`，也不要复用 `model` 这个 locale 命名空间。
+
+## 出问题时怎么恢复（兜底）
+
+本插件**替换**官方选择器，异常时的恢复方式是**禁用或卸载本插件** —— 官方选择器立刻回到原位，模型入口不会消失。本插件不改写任何会话、模型或供应商配置。
+
+1. 在插件面板里禁用或卸载 `dsh-model-list-layered`；
+2. 若 profile 的 `cordis.patch.yml` 里还残留下面两行，删掉它们：
+
+   ```yaml
+   - id: ui-model-selection
+     name: '@deepseek-ai/dsh-client-ui-model-selection'
+     disabled: true
+   ```
+
+3. 重启 DSH。
+
+注意顺序：**先卸插件、再清这两行**。只卸插件不清这两行，官方选择器仍处于停用状态，模型入口会整个消失 —— 这是本插件唯一能造成「入口消失」的误操作。

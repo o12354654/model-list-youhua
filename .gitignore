@@ -1,1 +1,5 @@
 node_modules/
+*.tgz
+
+# 本地投稿草案（awesome-dsh-plugin 的 data/plugins/<owner>__<repo>.yml），不进源码仓库、也不进 npm 包
+/marketplace/
