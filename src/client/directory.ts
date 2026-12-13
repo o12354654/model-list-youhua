@@ -10,12 +10,24 @@ import type {
   ModelCatalogFailure, ModelProviderGroup, ModelSelection,
 } from '@deepseek-ai/dsh-api-session-controller/types'
 import type { SessionId } from '@deepseek-ai/dsh-api-remotes/client'
-import type { RemoteResult, TypertClientRemote } from '@deepseek-ai/dsh-typert-protocol'
+import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import type { ObservableSnapshot, SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ModelCatalogDirectory } from './catalog.ts'
 
 /** Directory snapshot both entries render from. */
+/**
+ * Whether a session offers model selection. 0.3.0 adds continuable subagents:
+ * they keep a direct-parent continuation path, so Agent-bound model RPCs are
+ * safe there. 0.2.2 never passes an address here (its resolver only calls this
+ * with `undefined`), so excluding all addressed sessions preserves old behavior.
+ * @param address - direct-parent address for a child, absent for an ordinary session.
+ * @returns whether the /model popup and composer seat may load and submit choices.
+ */
+export function modelSelectable(address: { mode: string } | undefined): boolean {
+  return address === undefined || address.mode === 'continuable'
+}
+
 export interface ModelDirectoryState {
   /** Saved selection, retained even when its provider or model leaves the catalog. */
   current: ModelSelection | null
@@ -49,7 +61,7 @@ export class ModelDirectory {
   private readonly unsubscribeSelection: () => void
 
   /**
-   * @param sessions - the session wire face (captured from the plugin's root connection).
+   * @param selectModel - submit a choice through the owning Remote service.
    * @param sessionId - the owning session.
    * @param available - whether this session may use Agent-bound model RPCs.
    * @param catalog - Host-generation catalog shared by every Session.
@@ -58,7 +70,7 @@ export class ModelDirectory {
    * @param track - desktop-only callback after a successful user selection.
    */
   constructor(
-    private readonly sessions: Pick<TypertClientRemote['session'], 'selectModel'>,
+    private readonly selectModel: (selection: ModelSelection) => Promise<RemoteResult<unknown>>,
     private readonly sessionId: SessionId,
     private readonly available: () => boolean,
     private readonly catalog: ModelCatalogDirectory,
@@ -96,14 +108,7 @@ export class ModelDirectory {
     const nextEffort = selection.reasoningEffort ?? this.catalog.reasoningFor(selection)?.defaultEffort
     const generation = ++this.generation
     this.store.update((s) => { s.status = 'selecting'; s.pending = selection; s.error = null })
-    const result = await this.sessions.selectModel({
-      sessionId: this.sessionId,
-      provider: selection.provider,
-      model: selection.model,
-      ...selection.reasoningEffort === undefined
-        ? {}
-        : { reasoningEffort: selection.reasoningEffort },
-    })
+    const result = await this.selectModel(selection)
     if (this.disposed || generation !== this.generation) {
       return result.ok ? { ok: true, value: undefined } : result
     }

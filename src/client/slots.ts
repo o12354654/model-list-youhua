@@ -5,6 +5,14 @@ import type { ModelCatalogModel, ModelProviderGroup } from '@deepseek-ai/dsh-api
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { ModelDirectoryState } from './directory.ts'
 
+/** A plugin-owned detail pane registered into `conversation.input.model.pane`. */
+export interface ModelMenuPaneRef {
+  /** Registration key in the pane slot; marks the root button's `data-model-menu-pane`. */
+  key: string
+  /** Localized accessible name of the detail pane. */
+  title: string
+}
+
 /** Catalog data for a model name inside the composer's existing controls. */
 export interface ModelLabelOwner {
   /** Provider identity and localized display name; contains no connection configuration. */
@@ -30,6 +38,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
         dismiss: () => void
         /** Report a failed selection through the menu owner's persistent toast. */
         reportFailure: (message: string) => void
+        /** Open a plugin-owned detail pane (0.3.0+; absent on 0.2.2 hosts). */
+        openPane?: (pane: ModelMenuPaneRef) => void
       }
     }
     /**
@@ -52,6 +62,16 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
       scope: 'session'
       inline: true
       owner: ModelLabelOwner
+    }
+    /** Plugin-owned detail panes added in DSH 0.3.0; declared for coexistence. */
+    'conversation.input.model.pane': {
+      kind: 'keyed'
+      scope: 'session'
+      owner: {
+        locked: boolean
+        dismiss: () => void
+        reportFailure: (message: string) => void
+      }
     }
   }
 }

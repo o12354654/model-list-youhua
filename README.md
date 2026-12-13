@@ -13,6 +13,15 @@
 
 开关状态存在浏览器 `localStorage`（键 `dsh.model-list-layered.enabled`），只影响当前这个界面的浏览方式，不写进会话。
 
+## 按模型过滤（设置页）
+
+设置里新增「模型列表过滤」分区，列出宿主检测到的所有供应商和模型：
+
+- 勾选才显示：取消勾选的供应商/模型不会出现在会话模型菜单和 `/model` 列表里，也就无法切换过去。供应商行可以整行勾选/取消，下面缩进的是它各自的模型。
+- 顶部有「全选 / 全不选」。
+- 当前正在用的模型即使被取消勾选，仍会显示在输入框的 trigger 上（保持状态可见），只是不会出现在可切换列表里。
+- 勾选状态存在浏览器 `localStorage`（键 `dsh.model-list-layered.visibility`），刷新后保持，不写进会话、不影响会话内容。
+
 ## 实现要点（维护须知）
 
 这不是一个「只加一个按钮」的插件，它在接管官方模型选择座位：
@@ -61,12 +70,29 @@ dsh plugin add dsh-model-list-layered
 
 ## 兼容性
 
-在 DSH **0.2.2-rc.5** 上开发并验证（槽位 `conversation.input.model`、`src/client/` 里的官方选择器源码、
-`dsh.client.inject` 的包名都取自该版本）。
+同一个包同时支持 **DSH 0.2.2-rc.5** 与 **0.3.0-rc.1**，靠特性检测而非按版本分发两份产物：
+
+- **0.2.2-rc.5**：开发基线，槽位 `conversation.input.model`、`src/client/` 里的官方选择器源码、
+  `dsh.client.inject` 的包名都取自该版本；已在隔离实例里验证挂载、无 boot 警告。
+- **0.3.0-rc.1**：已按官方该版本的源码逐项静态核对适配点，但**尚未在升级到 0.3.0 的实例上实机点过**
+  （当前开发机仍是 0.2.2）。升级后如发现问题，请按下一节恢复，并反馈具体现象。
+
+0.3.0 相对 0.2.2 的适配点（都在 `src/client/`，对 0.2.2 无副作用）：
+
+- 模型目录 RPC 从 `remote.session.modelCatalog()` 迁到 `remote.models.catalog()`，调用点做特性检测，响应结构不变；
+- 0.3.0 新增的 `conversation.input.model.pane` 子槽一并声明，便于第三方详情面板插件共存；
+- 子会话选择改走 `remote.subagents.selectModelByUser`，普通会话沿用 `remote.session.selectModel`，老宿主回退到 `sessions.selectModel`；
+- 移植 0.3.0 的推理档位处理：DeepSeek 自有渠道隐藏 `off` 档（除非它就是模型默认档）。
+
+`package.json` 的 `engines.dsh` 声明为 `>=0.2.2-rc.5 <0.4.0`，覆盖上述两版；有它时 peerDependencies
+不再参与版本判定。
 
 本插件整包替代官方选择器，对 DSH 客户端内部结构敏感。大版本升级后如果模型菜单消失、或启动日志
 多一行 `1 entry did not activate`，先在插件面板禁用本插件确认官方菜单能恢复，再按「出问题时怎么恢复」
 一节的步骤排查——这是升级最容易踩到的一处。
+
+> 已知边界：若用户主动开启 0.3.0 的实验性「JS/样式隔离」，菜单的 portal 与跨包 CSS 选择器会失效，
+> 本插件不在该模式下提供支持（默认关闭）。
 
 ## 为什么必须接管官方选择器（不能「共存兜底」）
 

@@ -53,7 +53,14 @@ export class ModelCatalogDirectory {
       draft.status = 'loading'
       draft.error = null
     })
-    const operation = this.ctx.remote.session.modelCatalog().then((response) => {
+    // DSH 0.3.0 moved the catalog RPC from `remote.session.modelCatalog()` to
+    // `remote.models.catalog()`. Both return the same response shape; feature
+    // detection keeps one bundle working on both generations. `remote.models`
+    // only exists on 0.3.0, where the fallback is never reached.
+    const remote = this.ctx.remote as typeof this.ctx.remote & {
+      models?: { catalog: () => ReturnType<typeof this.ctx.remote.session.modelCatalog> }
+    }
+    const operation = (remote.models?.catalog() ?? this.ctx.remote.session.modelCatalog()).then((response) => {
       if (!response.ok) {
         throw new Error(`${response.error.code}: ${response.error.message}`)
       }

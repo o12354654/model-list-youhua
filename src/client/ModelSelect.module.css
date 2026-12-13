@@ -272,15 +272,21 @@
 }
 
 @media (hover: hover) {
-  .option:not(.modelOption):hover:not(:disabled) {
+  /* The selected provider keeps its contrasting fill when hovered; every other
+   * non-model row (including effort levels) keeps the plain hover gray. */
+  .option:not(.modelOption):not(.providerOption.selected):hover:not(:disabled) {
     background: var(--dsw-alias-interactive-bg-hover);
   }
 }
 
-/* Selection marker is the trailing check, not a fill — matches the Menu
- * primitive's selected treatment. */
-.selected {
-  background: transparent;
+/* Selected model or provider: contrasting fill + inverted ink so the current
+ * choice reads at a glance in both themes. Placed after the focus rule so the
+ * equal-specificity `.option:focus-visible` cannot override it. Effort rows
+ * deliberately keep their check-only treatment. */
+.option.modelOption.selected,
+.option.providerOption.selected {
+  background: var(--dsw-alias-button-contrast-fill);
+  color: var(--dsw-alias-label-primary-inverted);
 }
 
 .option:disabled {
@@ -329,6 +335,16 @@
   place-items: center;
   flex: 0 0 14px;
   color: var(--dsw-alias-label-primary);
+}
+
+/* Trailing ink (check, provider count, chevron) inherits the row's inverted
+ * color on the selected fill — only when the layered switch is on, so the flat
+ * stock list and the effort rows keep their original ink. */
+.option.modelOption.selected .check,
+.option.providerOption.selected .providerMeta,
+.option.providerOption.selected .providerCount,
+.option.providerOption.selected .cellChevron {
+  color: inherit;
 }
 
 .check svg {

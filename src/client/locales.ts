@@ -38,6 +38,14 @@ export const zh = {
   'search.empty': '没有匹配的模型。',
   'empty.models': '暂无可用模型',
   'empty.efforts': '当前模型未提供推理等级。',
+  'settings.nav': '模型列表过滤',
+  'settings.description': '取消勾选的供应商或模型不会出现在会话模型列表和 /model 列表中。未勾选的模型无法切换。',
+  'settings.all': '全选',
+  'settings.none': '全不选',
+  'settings.loading': '正在加载模型列表…',
+  'settings.error': '模型列表加载失败：{message}',
+  'settings.retry': '重试',
+  'settings.empty': '没有检测到的模型。',
 } satisfies Record<string, string>
 
 /** The model namespace key union. */
@@ -73,6 +81,14 @@ export const en = {
   'search.empty': 'No matching models.',
   'empty.models': 'No models available.',
   'empty.efforts': 'This model provides no reasoning effort levels.',
+  'settings.nav': 'Model list filter',
+  'settings.description': 'Unchecked providers and models are hidden from the conversation menu and the /model list. Hidden models cannot be selected.',
+  'settings.all': 'Select all',
+  'settings.none': 'Clear all',
+  'settings.loading': 'Loading models…',
+  'settings.error': 'Failed to load the model list: {message}',
+  'settings.retry': 'Retry',
+  'settings.empty': 'No models detected.',
 } satisfies Record<ModelKey, string>
 
 /** Japanese copy, checked against the English keys. */
@@ -105,6 +121,14 @@ export const ja = {
   'search.empty': '一致するモデルがありません。',
   'empty.models': '利用可能なモデルがありません。',
   'empty.efforts': 'このモデルには推論強度の設定がありません。',
+  'settings.nav': 'モデル一覧フィルター',
+  'settings.description': 'チェックを外したプロバイダーとモデルは、会話のモデル一覧と /model 一覧に表示されません。非表示のモデルは選択できません。',
+  'settings.all': 'すべて選択',
+  'settings.none': 'すべて解除',
+  'settings.loading': 'モデル一覧を読み込み中…',
+  'settings.error': 'モデル一覧の読み込みに失敗しました: {message}',
+  'settings.retry': '再試行',
+  'settings.empty': 'モデルが検出されませんでした。',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -137,6 +161,14 @@ export const es = {
   'search.empty': 'No hay modelos coincidentes.',
   'empty.models': 'No hay modelos disponibles.',
   'empty.efforts': 'Este modelo no proporciona niveles de esfuerzo de razonamiento.',
+  'settings.nav': 'Filtro de lista de modelos',
+  'settings.description': 'Los proveedores y modelos desmarcados no aparecen en la lista de modelos de la conversación ni en la lista /model. Los modelos ocultos no se pueden seleccionar.',
+  'settings.all': 'Seleccionar todo',
+  'settings.none': 'Desmarcar todo',
+  'settings.loading': 'Cargando modelos…',
+  'settings.error': 'No se pudo cargar la lista de modelos: {message}',
+  'settings.retry': 'Reintentar',
+  'settings.empty': 'No se detectaron modelos.',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -169,6 +201,14 @@ export const fr = {
   'search.empty': 'Aucun modèle correspondant.',
   'empty.models': 'Aucun modèle disponible.',
   'empty.efforts': 'Ce modèle ne fournit aucun niveau d’effort de raisonnement.',
+  'settings.nav': 'Filtre de la liste des modèles',
+  'settings.description': 'Les fournisseurs et modèles décochés n’apparaissent ni dans la liste des modèles de la conversation ni dans la liste /model. Les modèles masqués ne peuvent pas être sélectionnés.',
+  'settings.all': 'Tout cocher',
+  'settings.none': 'Tout décocher',
+  'settings.loading': 'Chargement des modèles…',
+  'settings.error': 'Échec du chargement de la liste des modèles : {message}',
+  'settings.retry': 'Réessayer',
+  'settings.empty': 'Aucun modèle détecté.',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -201,6 +241,14 @@ export const de = {
   'search.empty': 'Keine passenden Modelle.',
   'empty.models': 'Keine Modelle verfügbar.',
   'empty.efforts': 'Dieses Modell liefert keine Argumentationsaufwandsstufen.',
+  'settings.nav': 'Modelllistenfilter',
+  'settings.description': 'Abgewählte Anbieter und Modelle erscheinen weder in der Modellliste des Gesprächs noch in der /model-Liste. Ausgeblendete Modelle können nicht ausgewählt werden.',
+  'settings.all': 'Alle auswählen',
+  'settings.none': 'Alle abwählen',
+  'settings.loading': 'Modelle werden geladen…',
+  'settings.error': 'Modellliste konnte nicht geladen werden: {message}',
+  'settings.retry': 'Erneut versuchen',
+  'settings.empty': 'Keine Modelle gefunden.',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -233,6 +281,14 @@ export const ru = {
   'search.empty': 'Нет подходящих моделей.',
   'empty.models': 'Нет доступных моделей.',
   'empty.efforts': 'Эта модель не обеспечивает обоснования уровней усилий.',
+  'settings.nav': 'Фильтр списка моделей',
+  'settings.description': 'Снятые флажки поставщики и модели не отображаются в списке моделей разговора и в списке /model. Скрытые модели нельзя выбрать.',
+  'settings.all': 'Выбрать все',
+  'settings.none': 'Снять все',
+  'settings.loading': 'Загрузка моделей…',
+  'settings.error': 'Не удалось загрузить список моделей: {message}',
+  'settings.retry': 'Повторить',
+  'settings.empty': 'Модели не обнаружены.',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -265,4 +321,12 @@ export const pt = {
   'search.empty': 'Não há modelos correspondentes.',
   'empty.models': 'Nenhum modelo disponível.',
   'empty.efforts': 'Este modelo não fornece níveis de esforço de raciocínio.',
+  'settings.nav': 'Filtro da lista de modelos',
+  'settings.description': 'Provedores e modelos desmarcados não aparecem na lista de modelos da conversa nem na lista /model. Modelos ocultos não podem ser selecionados.',
+  'settings.all': 'Selecionar todos',
+  'settings.none': 'Limpar todos',
+  'settings.loading': 'Carregando modelos…',
+  'settings.error': 'Falha ao carregar a lista de modelos: {message}',
+  'settings.retry': 'Tentar novamente',
+  'settings.empty': 'Nenhum modelo detectado.',
 } satisfies Record<keyof typeof en, string>

@@ -40,14 +40,23 @@ import {
   IconWarningOutlineRegular, Input, isMobileDevice, rankByName, StateDot, Tag, Toast,
 } from '@deepseek-ai/dsh-client-ui-primitives'
 import type { PropsLocale, PropsRenderSlots, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
-import type { ModelLabelOwner, ModelSelectInjected } from './slots.ts'
+import type { ModelLabelOwner, ModelMenuPaneRef, ModelSelectInjected } from './slots.ts'
 import clsx from './clsx.ts'
 import { useLayered } from './layered.ts'
 import css from './ModelSelect.module.css'
 import { orderModelProviders } from './provider-order.ts'
+import { filterVisibleGroups, useVisibility } from './visibility.ts'
 
-/** Which pane the dropdown shows: the two-row root or one drilled-in list. */
-type Pane = 'root' | 'provider' | 'model' | 'effort'
+/**
+ * Which pane the dropdown shows: the two-row root, one drilled-in list, or a
+ * plugin-owned detail pane contributed on 0.3.0's `conversation.input.model.pane`.
+ * The detail branch is inert on 0.2.2 (no options row ever opens it).
+ */
+type Pane = 'root' | 'provider' | 'model' | 'effort' | { kind: 'detail'; pane: ModelMenuPaneRef }
+
+// DeepSeek's own routes accept `off`, but conversations with thinking disabled
+// give poor results, so the seat offers it only as the model's default.
+const OFF_HIDDEN_PROVIDERS: ReadonlySet<string> = new Set(['deepseek-account', 'deepseek-official'])
 
 /** One dynamic effort row; undefined means preserve the provider default. */
 interface EffortChoice {
@@ -65,7 +74,7 @@ interface EffortChoice {
 export function ModelSelect(
   { locked, available, directory, load, select, resolveText, t, renderSlot }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked'> & PropsLocale<'model'>
-    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options'>, 'SessionProvider'>,
+    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
 ) {
   const state = useSyncExternalStore(
     fn => directory.subscribe(fn),
@@ -76,6 +85,8 @@ export function ModelSelect(
   /** Provider whose models the model pane is showing, while layering is on. */
   const [providerId, setProviderId] = useState<string | null>(null)
   const layered = useLayered()
+  // Visibility changes in Settings must repaint an already-mounted menu.
+  const visibility = useVisibility()
   const [query, setQuery] = useState('')
   const [highlightedIndex, setHighlightedIndex] = useState<number | null>(null)
   const [selectionFocus, setSelectionFocus] = useState(false)
@@ -98,14 +109,20 @@ export function ModelSelect(
   }
 
   const accountProviderName = t('provider.account')
-  const groups = useMemo(() => orderModelProviders(state.groups).map(group => ({
+  // The full ordered catalog keeps the current choice resolvable even when the
+  // user hides it in Settings: the ongoing conversation still uses that model,
+  // so its trigger caption and effort levels must stay intact. Only the lists
+  // the user navigates are narrowed by visibility below.
+  const allGroups = useMemo(() => orderModelProviders(state.groups).map(group => ({
     ...group,
     provider: {
       id: group.id,
       name: group.id === 'deepseek-account' ? accountProviderName : group.name,
     },
   })), [state.groups, accountProviderName])
-  const choices = useMemo(() => groups.flatMap(group =>
+  const groups = useMemo(() => filterVisibleGroups(allGroups), [allGroups, visibility])
+  const visibleModelCount = useMemo(() => groups.reduce((total, group) => total + group.models.length, 0), [groups])
+  const choices = useMemo(() => allGroups.flatMap(group =>
     group.models.map(model => ({
       group,
       model,
@@ -116,7 +133,7 @@ export function ModelSelect(
           ? {}
           : { reasoningEffort: model.reasoning.defaultEffort },
       } satisfies ModelSelection,
-    }))), [groups])
+    }))), [allGroups])
   // Layering narrows the list to the chosen provider before search runs, so the
   // search box and the keyboard model index only span what the pane shows.
   const scopeGroups = useMemo(
@@ -125,7 +142,7 @@ export function ModelSelect(
   )
   const showSearch = (layered && providerId !== null
     ? scopeGroups[0]?.models.length ?? 0
-    : choices.length) > 4
+    : visibleModelCount) > 4
   const filteredGroups = useMemo(() => scopeGroups.map(group => ({
     ...group, models: rankByName(group.models, showSearch ? query.trim() : ''),
   })).filter(group => group.models.length > 0), [scopeGroups, query, showSearch])
@@ -148,18 +165,27 @@ export function ModelSelect(
       : effectiveEffort === undefined
         ? t('effort.providerDefault')
         : reasoning.efforts.find(level => level.id === effectiveEffort)?.name ?? effectiveEffort
-  const effortChoices = useMemo<readonly EffortChoice[]>(() => reasoning === undefined
-    ? []
-    : [
+  // DeepSeek's own routes accept `off`, but conversations with thinking
+  // disabled give poor results, so the seat offers it only as the model's
+  // default for those providers (mirrors 0.3.0; inert on 0.2.2, whose catalog
+  // has no `off` effort).
+  const hidesOff = currentChoice !== undefined && OFF_HIDDEN_PROVIDERS.has(currentChoice.selection.provider)
+  const effortChoices = useMemo<readonly EffortChoice[]>(() => {
+    if (reasoning === undefined) return []
+    const offered = hidesOff
+      ? reasoning.efforts.filter(effort => effort.id !== 'off' || effort.id === reasoning.defaultEffort)
+      : reasoning.efforts
+    return [
       ...reasoning.defaultEffort === undefined
         ? [{ key: 'provider-default', effort: undefined, label: t('effort.providerDefault') }]
         : [],
-      ...reasoning.efforts.map((effort: ModelReasoningEffort) => ({
+      ...offered.map((effort: ModelReasoningEffort) => ({
         key: `effort:${effort.id}`,
         effort: effort.id,
         label: effort.name,
       })),
-    ], [reasoning, t])
+    ]
+  }, [reasoning, hidesOff, t])
   const { pending } = state
   const busy = pending !== null
 
@@ -189,7 +215,9 @@ export function ModelSelect(
 
   // Pane switches unmount the focused row; restore focus inside the menu so
   // keyboard navigation remains available.
-  const paneFocus = useRef<'drill' | 'provider' | 'model' | 'effort' | null>(null)
+  const paneFocus = useRef<'drill' | Exclude<Pane, 'root'> | null>(null)
+  const isDetail = (value: Pane): value is { kind: 'detail'; pane: ModelMenuPaneRef } =>
+    typeof value === 'object' && value.kind === 'detail'
   const previousShowSearch = useRef(showSearch)
   useEffect(() => {
     const changedSearchMode = previousShowSearch.current !== showSearch
@@ -198,6 +226,12 @@ export function ModelSelect(
     paneFocus.current = null
     if (!open || intent === null) return
     if (intent === 'drill') {
+      if (isDetail(pane)) {
+        // A detail pane places its own initial focus (autoFocus commits before
+        // this effect); otherwise the surface keeps the menu's keys reachable.
+        if (menuRef.current?.contains(document.activeElement) !== true) (menuRef.current ?? triggerRef.current)?.focus()
+        return
+      }
       if (pane === 'model' && showSearch && !isMobileDevice()) {
         searchRef.current?.focus()
         return
@@ -211,7 +245,10 @@ export function ModelSelect(
       ;(target ?? triggerRef.current)?.focus()
       return
     }
-    const cell = itemRefs.current[intent === 'effort' ? 1 : 0]
+    const cell = typeof intent === 'object' && intent.kind === 'detail'
+      ? Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[data-model-menu-pane]') ?? [])
+        .find(button => button.dataset.modelMenuPane === intent.pane.key)
+      : itemRefs.current[intent === 'effort' ? 1 : 0]
     ;(cell !== null && cell !== undefined && !cell.disabled ? cell : triggerRef.current)?.focus()
   }, [open, pane, showSearch])
 
@@ -524,8 +561,8 @@ export function ModelSelect(
           id={`${id}-menu`}
           className={css.menu}
           style={anchorStyle}
-          role={pane === 'model' || pane === 'provider' ? 'group' : 'menu'}
-          aria-label={t('menu.aria')}
+          role={pane === 'model' || pane === 'provider' || isDetail(pane) ? 'group' : 'menu'}
+          aria-label={isDetail(pane) ? pane.pane.title : t('menu.aria')}
           aria-busy={state.status === 'loading' || busy}
         >
           {pane === 'root' && (
@@ -551,6 +588,9 @@ export function ModelSelect(
                   triggerRef.current?.focus()
                 },
                 reportFailure: (message) => { setToast({ seq: ++toastSeq.current, text: message }) },
+                // 0.3.0 hook: lets a third-party options row open a detail pane.
+                // On 0.2.2 no row calls it, so the detail branch stays inert.
+                openPane: (pane: ModelMenuPaneRef) => { drill({ kind: 'detail', pane }) },
               })}
             </>
           )}
@@ -571,7 +611,10 @@ export function ModelSelect(
                     type="button"
                     role="menuitem"
                     key={group.id}
-                    className={clsx(css.option, css.providerOption)}
+                    className={clsx(
+                      css.option, css.providerOption,
+                      layered && state.current?.provider === group.id && css.selected,
+                    )}
                     disabled={busy}
                     onClick={() => { setProviderId(group.id); drill('model') }}
                   >
@@ -661,7 +704,7 @@ export function ModelSelect(
                             onFocus={() => { setHighlightedIndex(index) }}
                             data-highlighted={index === activeModelIndex ? '' : undefined}
                             className={clsx(
-                              css.option, css.modelOption, selected && css.selected, index === activeModelIndex && css.optionActive,
+                              css.option, css.modelOption, layered && selected && css.selected, index === activeModelIndex && css.optionActive,
                             )}
                             onMouseMove={busy || index === activeModelIndex ? undefined : () => {
                               if (showSearch) setHighlightedIndex(index)
@@ -692,7 +735,7 @@ export function ModelSelect(
                 })}
               </div>
               {state.status === 'ready' && filteredGroups.length === 0 && (
-                <div className={css.empty} role="status">{t(choices.length === 0 ? 'empty.models' : 'search.empty')}</div>
+                <div className={css.empty} role="status">{t(visibleModelCount === 0 ? 'empty.models' : query !== '' ? 'search.empty' : 'empty.models')}</div>
               )}
             </>
           )}
@@ -732,6 +775,19 @@ export function ModelSelect(
                   ))}
               </div>
             </>
+          )}
+
+          {isDetail(pane) && (
+            <div className={clsx(css.groups, 'scrollable')}>
+              {renderSlot('conversation.input.model.pane', {
+                locked: locked || busy,
+                dismiss: () => {
+                  close()
+                  triggerRef.current?.focus()
+                },
+                reportFailure: (message) => { setToast({ seq: ++toastSeq.current, text: message }) },
+              }, { entryKey: pane.pane.key })}
+            </div>
           )}
         </MenuSurface>,
         document.body,

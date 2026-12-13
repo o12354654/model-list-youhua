@@ -4,7 +4,7 @@
   if (typeof document !== 'undefined' && document.getElementById(STYLE_ID) === null) {
     const style = document.createElement('style')
     style.id = STYLE_ID
-    style.textContent = "/* src/client/ModelSelect.module.css */\n.ModelSelect_root {\n  position: relative;\n  min-width: 0;\n}\n.ModelSelect_trigger {\n  anchor-name: var(--dsh-model-anchor);\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 360px;\n  height: 28px;\n  padding: 0 4px 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 400;\n  cursor: pointer;\n}\n@media (hover: hover) {\n  .ModelSelect_trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_trigger:focus-visible:not([data-selection-focus]) {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n.ModelSelect_trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n.ModelSelect_triggerLabel {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.ModelSelect_triggerEffort {\n  flex-shrink: 1000;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_triggerIcon {\n  display: var(--dsh-composer-model-icon-display, none);\n  flex: 0 0 auto;\n}\n.ModelSelect_triggerLabel,\n.ModelSelect_triggerEffort {\n  display: var(--dsh-composer-model-text-display, block);\n}\n.ModelSelect_chevron {\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n.ModelSelect_chevronOpen {\n  transform: rotate(180deg);\n}\n.ModelSelect_menu {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--dsh-model-anchor);\n  top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  left: 12px;\n  right: anchor(right);\n  bottom: calc(anchor(top) + 8px);\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: fit-content;\n  height: fit-content;\n  min-width: min(240px, calc(100vw - 24px));\n  max-width: min(420px, calc(100vw - 24px));\n  max-height: min(360px, calc(100dvh - 96px));\n  overflow: hidden;\n  padding: 4px;\n  border: 0;\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n}\n.ModelSelect_status,\n.ModelSelect_empty {\n  padding: 8px;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n  line-height: 18px;\n}\n.ModelSelect_error,\n.ModelSelect_warning {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 6px;\n  margin-bottom: 3px;\n  padding: 6px 7px;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 11px;\n  line-height: 16px;\n}\n.ModelSelect_warning {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-state-warn-label);\n}\n.ModelSelect_retry {\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n}\n.ModelSelect_searchRow {\n  position: relative;\n  flex-shrink: 0;\n  margin: 2px 0 3px;\n}\n.ModelSelect_searchRow .ModelSelect_search {\n  display: flex;\n  height: auto;\n  padding: 5px 7px;\n  border: 0 solid transparent;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n}\n.ModelSelect_searchRow .ModelSelect_searchWithQuery {\n  padding-right: 34px;\n}\n.ModelSelect_searchClear {\n  position: absolute;\n  top: 50%;\n  right: 4px;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: none;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n.ModelSelect_searchClear:focus-visible {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .ModelSelect_searchClear:hover {\n    outline: none;\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_searchRow .ModelSelect_search:focus-within {\n  border-color: transparent;\n}\n.ModelSelect_searchRow .ModelSelect_search input {\n  padding: 0;\n  font-size: 12px;\n  line-height: normal;\n}\n@media (pointer: coarse) {\n  .ModelSelect_searchRow .ModelSelect_search input {\n    font-size: 16px;\n  }\n}\n.ModelSelect_searchRow .ModelSelect_search input::placeholder {\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_groups:not([hidden]) {\n  min-height: 0;\n  overflow-x: hidden;\n  overflow-y: auto;\n}\n.ModelSelect_option {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: auto;\n  min-width: 100%;\n  min-height: 34px;\n  padding: 5px 7px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  outline: none;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.ModelSelect_option:focus-visible,\n.ModelSelect_optionActive:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.ModelSelect_modelOption {\n  max-width: 100%;\n}\n@media (hover: hover) {\n  .ModelSelect_option:not(.ModelSelect_modelOption):hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_selected {\n  background: transparent;\n}\n.ModelSelect_option:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n.ModelSelect_optionCopy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n}\n.ModelSelect_modelName {\n  overflow: hidden;\n  color: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  font-weight: 400;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.ModelSelect_badgedName {\n  display: inline-flex;\n  align-items: center;\n  max-width: 100%;\n  gap: 4px;\n  vertical-align: baseline;\n  white-space: nowrap;\n}\n.ModelSelect_badgedNameText {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.ModelSelect_badge {\n  flex: none;\n}\n.ModelSelect_check {\n  display: grid;\n  place-items: center;\n  flex: 0 0 14px;\n  color: var(--dsw-alias-label-primary);\n}\n.ModelSelect_check svg {\n  width: 14px;\n  height: 14px;\n}\n.ModelSelect_cell {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: auto;\n  min-width: 100%;\n  height: 34px;\n  padding: 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n  text-align: left;\n  outline: none;\n}\n.ModelSelect_cell:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .ModelSelect_cell:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_cellLabel {\n  flex: 0 0 auto;\n  white-space: nowrap;\n}\n.ModelSelect_cellValue {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  text-align: right;\n  color: var(--dsw-alias-label-tertiary);\n}\n.ModelSelect_cellChevron {\n  flex: 0 0 auto;\n  width: 12px;\n  height: 12px;\n  color: var(--dsw-alias-menu-icon);\n}\n.ModelSelect_providerOption {\n  min-height: 34px;\n}\n.ModelSelect_providerMeta {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-tertiary);\n}\n.ModelSelect_providerCount {\n  min-width: 14px;\n  font-size: 12px;\n  line-height: 16px;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_backRow {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n/* src/client/LayeredToggle.module.css */\n.LayeredToggle_row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 34px;\n  padding: 0 8px;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 20px;\n}\n.LayeredToggle_label {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n}\n.LayeredToggle_infoButton {\n  position: relative;\n  z-index: 1;\n  flex: none;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  color: var(--dsw-alias-label-caption);\n}\n.LayeredToggle_row .LayeredToggle_toggle {\n  position: static;\n}\n.LayeredToggle_toggle::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: var(--dsw-radius-md);\n}\n.LayeredToggle_row:has(.LayeredToggle_toggle:focus-visible) {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .LayeredToggle_row:has(.LayeredToggle_toggle:not(:disabled)):hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n"
+    style.textContent = "/* src/client/ModelSelect.module.css */\n.ModelSelect_root {\n  position: relative;\n  min-width: 0;\n}\n.ModelSelect_trigger {\n  anchor-name: var(--dsh-model-anchor);\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  max-width: 360px;\n  height: 28px;\n  padding: 0 4px 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-sm);\n  outline: none;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  font-size: 13px;\n  line-height: 20px;\n  font-weight: 400;\n  cursor: pointer;\n}\n@media (hover: hover) {\n  .ModelSelect_trigger:hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_trigger:focus-visible:not([data-selection-focus]) {\n  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n}\n.ModelSelect_trigger:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n.ModelSelect_triggerLabel {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.ModelSelect_triggerEffort {\n  flex-shrink: 1000;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_triggerIcon {\n  display: var(--dsh-composer-model-icon-display, none);\n  flex: 0 0 auto;\n}\n.ModelSelect_triggerLabel,\n.ModelSelect_triggerEffort {\n  display: var(--dsh-composer-model-text-display, block);\n}\n.ModelSelect_chevron {\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-caption);\n  transition: transform 120ms ease;\n}\n.ModelSelect_chevronOpen {\n  transform: rotate(180deg);\n}\n.ModelSelect_menu {\n  box-sizing: border-box;\n  position: fixed;\n  position-anchor: var(--dsh-model-anchor);\n  top: max(12px, var(--dsh-frame-overlay-top, 12px));\n  left: 12px;\n  right: anchor(right);\n  bottom: calc(anchor(top) + 8px);\n  align-self: safe end;\n  justify-self: safe end;\n  margin: 0;\n  z-index: 1100;\n  display: flex;\n  flex-direction: column;\n  width: fit-content;\n  height: fit-content;\n  min-width: min(240px, calc(100vw - 24px));\n  max-width: min(420px, calc(100vw - 24px));\n  max-height: min(360px, calc(100dvh - 96px));\n  overflow: hidden;\n  padding: 4px;\n  border: 0;\n  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);\n  box-shadow: var(--dsw-elevation-prominent);\n  color: var(--dsw-alias-label-primary);\n  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);\n  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);\n}\n.ModelSelect_status,\n.ModelSelect_empty {\n  padding: 8px;\n  color: var(--dsw-alias-label-tertiary);\n  font-size: 12px;\n  line-height: 18px;\n}\n.ModelSelect_error,\n.ModelSelect_warning {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 6px;\n  margin-bottom: 3px;\n  padding: 6px 7px;\n  border-radius: var(--dsw-radius-md);\n  background: var(--dsw-alias-interactive-bg-hover-danger);\n  color: var(--dsw-alias-state-error-primary);\n  font-size: 11px;\n  line-height: 16px;\n}\n.ModelSelect_warning {\n  background: var(--dsw-alias-bg-module-platform);\n  color: var(--dsw-alias-state-warn-label);\n}\n.ModelSelect_retry {\n  flex: 0 0 auto;\n  padding: 0;\n  border: none;\n  background: transparent;\n  color: inherit;\n  font: inherit;\n  font-weight: 600;\n  cursor: pointer;\n}\n.ModelSelect_searchRow {\n  position: relative;\n  flex-shrink: 0;\n  margin: 2px 0 3px;\n}\n.ModelSelect_searchRow .ModelSelect_search {\n  display: flex;\n  height: auto;\n  padding: 5px 7px;\n  border: 0 solid transparent;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n}\n.ModelSelect_searchRow .ModelSelect_searchWithQuery {\n  padding-right: 34px;\n}\n.ModelSelect_searchClear {\n  position: absolute;\n  top: 50%;\n  right: 4px;\n  transform: translateY(-50%);\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  padding: 0;\n  border: none;\n  border-radius: 50%;\n  corner-shape: round;\n  background: transparent;\n  color: var(--dsw-alias-label-secondary);\n  cursor: pointer;\n}\n.ModelSelect_searchClear:focus-visible {\n  outline: none;\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .ModelSelect_searchClear:hover {\n    outline: none;\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_searchRow .ModelSelect_search:focus-within {\n  border-color: transparent;\n}\n.ModelSelect_searchRow .ModelSelect_search input {\n  padding: 0;\n  font-size: 12px;\n  line-height: normal;\n}\n@media (pointer: coarse) {\n  .ModelSelect_searchRow .ModelSelect_search input {\n    font-size: 16px;\n  }\n}\n.ModelSelect_searchRow .ModelSelect_search input::placeholder {\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_groups:not([hidden]) {\n  min-height: 0;\n  overflow-x: hidden;\n  overflow-y: auto;\n}\n.ModelSelect_option {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: auto;\n  min-width: 100%;\n  min-height: 34px;\n  padding: 5px 7px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  outline: none;\n  background: transparent;\n  color: inherit;\n  text-align: left;\n  cursor: pointer;\n}\n.ModelSelect_option:focus-visible,\n.ModelSelect_optionActive:not(:disabled) {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.ModelSelect_modelOption {\n  max-width: 100%;\n}\n@media (hover: hover) {\n  .ModelSelect_option:not(.ModelSelect_modelOption):not(.ModelSelect_providerOption.ModelSelect_selected):hover:not(:disabled) {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_option.ModelSelect_modelOption.ModelSelect_selected,\n.ModelSelect_option.ModelSelect_providerOption.ModelSelect_selected {\n  background: var(--dsw-alias-button-contrast-fill);\n  color: var(--dsw-alias-label-primary-inverted);\n}\n.ModelSelect_option:disabled {\n  color: var(--dsw-alias-label-dimmed);\n  cursor: default;\n}\n.ModelSelect_optionCopy {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n}\n.ModelSelect_modelName {\n  overflow: hidden;\n  color: inherit;\n  font-size: 13px;\n  line-height: 18px;\n  font-weight: 400;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.ModelSelect_badgedName {\n  display: inline-flex;\n  align-items: center;\n  max-width: 100%;\n  gap: 4px;\n  vertical-align: baseline;\n  white-space: nowrap;\n}\n.ModelSelect_badgedNameText {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n.ModelSelect_badge {\n  flex: none;\n}\n.ModelSelect_check {\n  display: grid;\n  place-items: center;\n  flex: 0 0 14px;\n  color: var(--dsw-alias-label-primary);\n}\n.ModelSelect_option.ModelSelect_modelOption.ModelSelect_selected .ModelSelect_check,\n.ModelSelect_option.ModelSelect_providerOption.ModelSelect_selected .ModelSelect_providerMeta,\n.ModelSelect_option.ModelSelect_providerOption.ModelSelect_selected .ModelSelect_providerCount,\n.ModelSelect_option.ModelSelect_providerOption.ModelSelect_selected .ModelSelect_cellChevron {\n  color: inherit;\n}\n.ModelSelect_check svg {\n  width: 14px;\n  height: 14px;\n}\n.ModelSelect_cell {\n  box-sizing: border-box;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  width: auto;\n  min-width: 100%;\n  height: 34px;\n  padding: 0 8px;\n  border: none;\n  border-radius: var(--dsw-radius-md);\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 20px;\n  cursor: pointer;\n  text-align: left;\n  outline: none;\n}\n.ModelSelect_cell:focus-visible {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .ModelSelect_cell:hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n.ModelSelect_cellLabel {\n  flex: 0 0 auto;\n  white-space: nowrap;\n}\n.ModelSelect_cellValue {\n  flex: 1 1 auto;\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  text-align: right;\n  color: var(--dsw-alias-label-tertiary);\n}\n.ModelSelect_cellChevron {\n  flex: 0 0 auto;\n  width: 12px;\n  height: 12px;\n  color: var(--dsw-alias-menu-icon);\n}\n.ModelSelect_providerOption {\n  min-height: 34px;\n}\n.ModelSelect_providerMeta {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex: 0 0 auto;\n  color: var(--dsw-alias-label-tertiary);\n}\n.ModelSelect_providerCount {\n  min-width: 14px;\n  font-size: 12px;\n  line-height: 16px;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  color: var(--dsw-alias-label-caption);\n}\n.ModelSelect_backRow {\n  color: var(--dsw-alias-label-tertiary);\n}\n\n/* src/client/LayeredToggle.module.css */\n.LayeredToggle_row {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 16px;\n  min-height: 34px;\n  padding: 0 8px;\n  border-radius: var(--dsw-radius-md);\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 20px;\n}\n.LayeredToggle_label {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n}\n.LayeredToggle_infoButton {\n  position: relative;\n  z-index: 1;\n  flex: none;\n  width: 20px;\n  height: 20px;\n  padding: 0;\n  color: var(--dsw-alias-label-caption);\n}\n.LayeredToggle_row .LayeredToggle_toggle {\n  position: static;\n}\n.LayeredToggle_toggle::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: var(--dsw-radius-md);\n}\n.LayeredToggle_row:has(.LayeredToggle_toggle:focus-visible) {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n@media (hover: hover) {\n  .LayeredToggle_row:has(.LayeredToggle_toggle:not(:disabled)):hover {\n    background: var(--dsw-alias-interactive-bg-hover);\n  }\n}\n\n/* src/client/VisibilitySection.module.css */\n.VisibilitySection_section {\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  max-width: 680px;\n  color: var(--dsw-alias-label-primary);\n  font-size: 13px;\n  line-height: 20px;\n}\n.VisibilitySection_intro {\n  color: var(--dsw-alias-label-secondary);\n}\n.VisibilitySection_actions {\n  display: flex;\n  gap: 8px;\n}\n.VisibilitySection_action {\n  flex: 0 0 auto;\n  padding: 4px 12px;\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: var(--dsw-radius-sm);\n  background: transparent;\n  color: var(--dsw-alias-label-primary);\n  font: inherit;\n  cursor: pointer;\n}\n.VisibilitySection_action:hover {\n  background: var(--dsw-alias-interactive-bg-hover);\n}\n.VisibilitySection_action:focus-visible {\n  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));\n  outline-offset: 1px;\n}\n.VisibilitySection_status {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  color: var(--dsw-alias-label-secondary);\n}\n.VisibilitySection_list {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.VisibilitySection_provider {\n  border: 1px solid var(--dsw-alias-border-l1);\n  border-radius: var(--dsw-radius-md);\n  padding: 8px 12px;\n}\n.VisibilitySection_providerRow,\n.VisibilitySection_modelRow {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n}\n.VisibilitySection_providerName {\n  font-weight: 500;\n}\n.VisibilitySection_checkbox {\n  accent-color: var(--dsw-alias-state-business-primary);\n  width: 16px;\n  height: 16px;\n  cursor: pointer;\n}\n.VisibilitySection_models {\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  padding: 6px 0 0 24px;\n}\n.VisibilitySection_modelName {\n  color: var(--dsw-alias-label-secondary);\n}\n"
     document.head.appendChild(style)
   }
   window.__ModuleLoader__.load({
@@ -40,7 +40,7 @@ __export(index_exports, {
 });
 module.exports = __toCommonJS(index_exports);
 var import_dsh_client_ui_primitives4 = require("@deepseek-ai/dsh-client-ui-primitives");
-var import_react4 = require("react");
+var import_react6 = require("react");
 
 // src/client/service.ts
 var import_cordis = require("@deepseek-ai/cordis");
@@ -126,7 +126,8 @@ var ModelCatalogDirectory = class {
       draft.status = "loading";
       draft.error = null;
     });
-    const operation = this.ctx.remote.session.modelCatalog().then((response) => {
+    const remote = this.ctx.remote;
+    const operation = (remote.models?.catalog() ?? this.ctx.remote.session.modelCatalog()).then((response) => {
       if (!response.ok) {
         throw new Error(`${response.error.code}: ${response.error.message}`);
       }
@@ -180,9 +181,12 @@ var ModelCatalogDirectory = class {
 
 // src/client/directory.ts
 var import_dsh_client_store2 = require("@deepseek-ai/dsh-client-store");
+function modelSelectable(address) {
+  return address === void 0 || address.mode === "continuable";
+}
 var ModelDirectory = class {
   /**
-   * @param sessions - the session wire face (captured from the plugin's root connection).
+   * @param selectModel - submit a choice through the owning Remote service.
    * @param sessionId - the owning session.
    * @param available - whether this session may use Agent-bound model RPCs.
    * @param catalog - Host-generation catalog shared by every Session.
@@ -190,8 +194,8 @@ var ModelDirectory = class {
    * @param isBlank - whether this Session has no first message yet.
    * @param track - desktop-only callback after a successful user selection.
    */
-  constructor(sessions, sessionId, available, catalog, projected, isBlank, track) {
-    this.sessions = sessions;
+  constructor(selectModel, sessionId, available, catalog, projected, isBlank, track) {
+    this.selectModel = selectModel;
     this.sessionId = sessionId;
     this.available = available;
     this.catalog = catalog;
@@ -206,7 +210,7 @@ var ModelDirectory = class {
     });
     this.syncInputs();
   }
-  sessions;
+  selectModel;
   sessionId;
   available;
   catalog;
@@ -256,12 +260,7 @@ var ModelDirectory = class {
       s.pending = selection;
       s.error = null;
     });
-    const result = await this.sessions.selectModel({
-      sessionId: this.sessionId,
-      provider: selection.provider,
-      model: selection.model,
-      ...selection.reasoningEffort === void 0 ? {} : { reasoningEffort: selection.reasoningEffort }
-    });
+    const result = await this.selectModel(selection);
     if (this.disposed || generation !== this.generation) {
       return result.ok ? { ok: true, value: void 0 } : result;
     }
@@ -361,6 +360,14 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
   live = { directories: new WeakMapWithValues() };
   catalog;
   /**
+   * The shared Host-generation catalog. Exposed read-only so the settings page
+   * can enumerate every provider/model for the visibility switches without
+   * owning a second catalog or depending on a session being open.
+   */
+  get catalogDirectory() {
+    return this.catalog;
+  }
+  /**
    * @param ctx - owning root context (the service registers itself as `models`).
    */
   constructor(ctx) {
@@ -389,6 +396,18 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
     });
   }
   /**
+   * Version-aware model-selection gate. 0.3.0 (detected by `remote.models`)
+   * additionally allows continuable subagents; 0.2.2 keeps only ordinary
+   * sessions, so an addressed child is still excluded on the old host.
+   * @param sessionId - the session to check.
+   * @returns whether the /model popup and composer seat may be shown.
+   */
+  isSelectable(sessionId) {
+    const remote = this.ctx.remote;
+    const address = remote.models === void 0 ? void 0 : this.ctx.sessions.subagentAddress(sessionId);
+    return modelSelectable(address);
+  }
+  /**
    * Resolve the per-session shared directory (lazy; the scope disposer
    * removes and disposes it). Unknown sessions fail loud.
    * @param sessionId - the owning session.
@@ -403,10 +422,22 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
     if (binding === void 0) throw new Error(`ui-model-selection: session "${String(sessionId)}" resolved no binding`);
     const existing = live.directories.get(binding);
     if (existing !== void 0) return existing;
+    const remote = this.ctx.remote;
+    const selectModel = (selection) => {
+      const address = sessions.subagentAddress(sessionId);
+      if (address !== void 0 && remote.subagents?.selectModelByUser !== void 0) {
+        return remote.subagents.selectModelByUser({ childSessionId: sessionId, ...selection });
+      }
+      const sessionRemote = this.ctx.remote.session;
+      if (sessionRemote.selectModel !== void 0) {
+        return sessionRemote.selectModel({ sessionId, ...selection });
+      }
+      return this.ctx.sessions.selectModel({ sessionId, ...selection });
+    };
     const directory = new ModelDirectory(
-      this.ctx.remote.session,
+      selectModel,
       sessionId,
-      () => sessions.subagentAddress(sessionId) === void 0,
+      () => this.isSelectable(sessionId),
       this.catalog,
       binding.session.projections.faceOf("modelSelection"),
       () => binding.session.getSnapshot().blank,
@@ -423,7 +454,7 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
 
 // src/client/ModelSelect.tsx
 var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
-var import_react2 = require("react");
+var import_react3 = require("react");
 var import_react_dom = require("react-dom");
 var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
 
@@ -504,6 +535,7 @@ var ModelSelect_default = {
   option: "ModelSelect_option",
   optionActive: "ModelSelect_optionActive",
   modelOption: "ModelSelect_modelOption",
+  providerOption: "ModelSelect_providerOption",
   selected: "ModelSelect_selected",
   optionCopy: "ModelSelect_optionCopy",
   modelName: "ModelSelect_modelName",
@@ -511,13 +543,12 @@ var ModelSelect_default = {
   badgedNameText: "ModelSelect_badgedNameText",
   badge: "ModelSelect_badge",
   check: "ModelSelect_check",
+  providerMeta: "ModelSelect_providerMeta",
+  providerCount: "ModelSelect_providerCount",
+  cellChevron: "ModelSelect_cellChevron",
   cell: "ModelSelect_cell",
   cellLabel: "ModelSelect_cellLabel",
   cellValue: "ModelSelect_cellValue",
-  cellChevron: "ModelSelect_cellChevron",
-  providerOption: "ModelSelect_providerOption",
-  providerMeta: "ModelSelect_providerMeta",
-  providerCount: "ModelSelect_providerCount",
   backRow: "ModelSelect_backRow"
 };
 
@@ -526,42 +557,135 @@ function orderModelProviders(groups) {
   return groups.toSorted((left, right) => (left.id === "deepseek-account" ? 0 : left.id === "deepseek-official" ? 1 : 2) - (right.id === "deepseek-account" ? 0 : right.id === "deepseek-official" ? 1 : 2));
 }
 
+// src/client/visibility.ts
+var import_react2 = require("react");
+var STORAGE_KEY2 = "dsh.model-list-layered.visibility";
+var EMPTY = { providers: {}, models: {} };
+function read2() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY2);
+    if (raw === null) return EMPTY;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return EMPTY;
+    const value = parsed;
+    return {
+      providers: isFlagMap(value.providers) ? value.providers : {},
+      models: isFlagMap(value.models) ? value.models : {}
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+function isFlagMap(value) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return Object.values(value).every((entry) => typeof entry === "boolean");
+}
+function modelKey(provider, model) {
+  return `${provider}/${model}`;
+}
+var visibilityStore = {
+  getSnapshot() {
+    return snapshot;
+  },
+  subscribe(listener) {
+    listeners2.add(listener);
+    return () => {
+      listeners2.delete(listener);
+    };
+  },
+  /** Whether a single model is currently visible. */
+  isModelVisible(provider, model) {
+    return snapshot.models[modelKey(provider, model)] !== false;
+  },
+  /** Whether at least one model in the provider is visible. */
+  isProviderVisible(provider, models) {
+    return models.some((model) => snapshot.models[modelKey(provider, model.id)] !== false);
+  },
+  /** Whether every model in the provider is visible. */
+  isProviderFullyVisible(provider, models) {
+    return models.every((model) => snapshot.models[modelKey(provider, model.id)] !== false);
+  },
+  /** Show/hide one model. */
+  setModel(provider, model, visible) {
+    publish({
+      providers: snapshot.providers,
+      models: { ...snapshot.models, [modelKey(provider, model)]: visible }
+    });
+  },
+  /** Show/hide every model under one provider. */
+  setProvider(provider, models, visible) {
+    const next = { ...snapshot.models };
+    for (const model of models) next[modelKey(provider, model.id)] = visible;
+    publish({ providers: { ...snapshot.providers, [provider]: visible }, models: next });
+  },
+  /** Show/hide every model in the catalog. */
+  setAll(groups, visible) {
+    const providers = {};
+    const models = {};
+    for (const group of groups) {
+      providers[group.id] = visible;
+      for (const model of group.models) models[modelKey(group.id, model.id)] = visible;
+    }
+    publish({ providers, models });
+  }
+};
+var snapshot = read2();
+var listeners2 = /* @__PURE__ */ new Set();
+function publish(next) {
+  snapshot = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY2, JSON.stringify(next));
+  } catch {
+  }
+  for (const listener of [...listeners2]) listener();
+}
+function useVisibility() {
+  return (0, import_react2.useSyncExternalStore)(visibilityStore.subscribe, visibilityStore.getSnapshot);
+}
+function filterVisibleGroups(groups) {
+  return groups.filter((group) => visibilityStore.isProviderVisible(group.id, group.models)).map((group) => ({ ...group, models: group.models.filter((model) => visibilityStore.isModelVisible(group.id, model.id)) }));
+}
+
 // src/client/ModelSelect.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
+var OFF_HIDDEN_PROVIDERS = /* @__PURE__ */ new Set(["deepseek-account", "deepseek-official"]);
 function ModelSelect({ locked, available, directory, load, select, resolveText, t, renderSlot }) {
-  const state = (0, import_react2.useSyncExternalStore)(
+  const state = (0, import_react3.useSyncExternalStore)(
     (fn) => directory.subscribe(fn),
     () => directory.getSnapshot()
   );
-  const [open, setOpen] = (0, import_react2.useState)(false);
-  const [pane, setPane] = (0, import_react2.useState)("root");
-  const [providerId, setProviderId] = (0, import_react2.useState)(null);
+  const [open, setOpen] = (0, import_react3.useState)(false);
+  const [pane, setPane] = (0, import_react3.useState)("root");
+  const [providerId, setProviderId] = (0, import_react3.useState)(null);
   const layered = useLayered();
-  const [query, setQuery] = (0, import_react2.useState)("");
-  const [highlightedIndex, setHighlightedIndex] = (0, import_react2.useState)(null);
-  const [selectionFocus, setSelectionFocus] = (0, import_react2.useState)(false);
-  const lastActionRef = (0, import_react2.useRef)("load");
-  const [toast, setToast] = (0, import_react2.useState)(null);
-  const toastSeq = (0, import_react2.useRef)(0);
-  const rootRef = (0, import_react2.useRef)(null);
-  const triggerRef = (0, import_react2.useRef)(null);
-  const searchRef = (0, import_react2.useRef)(null);
-  const menuRef = (0, import_react2.useRef)(null);
-  const groupsRef = (0, import_react2.useRef)(null);
-  const itemRefs = (0, import_react2.useRef)([]);
-  const id = (0, import_react2.useId)();
+  const visibility = useVisibility();
+  const [query, setQuery] = (0, import_react3.useState)("");
+  const [highlightedIndex, setHighlightedIndex] = (0, import_react3.useState)(null);
+  const [selectionFocus, setSelectionFocus] = (0, import_react3.useState)(false);
+  const lastActionRef = (0, import_react3.useRef)("load");
+  const [toast, setToast] = (0, import_react3.useState)(null);
+  const toastSeq = (0, import_react3.useRef)(0);
+  const rootRef = (0, import_react3.useRef)(null);
+  const triggerRef = (0, import_react3.useRef)(null);
+  const searchRef = (0, import_react3.useRef)(null);
+  const menuRef = (0, import_react3.useRef)(null);
+  const groupsRef = (0, import_react3.useRef)(null);
+  const itemRefs = (0, import_react3.useRef)([]);
+  const id = (0, import_react3.useId)();
   const anchorStyle = {
     "--dsh-model-anchor": `--dsh-model-${id.replaceAll(":", "")}`
   };
   const accountProviderName = t("provider.account");
-  const groups = (0, import_react2.useMemo)(() => orderModelProviders(state.groups).map((group) => ({
+  const allGroups = (0, import_react3.useMemo)(() => orderModelProviders(state.groups).map((group) => ({
     ...group,
     provider: {
       id: group.id,
       name: group.id === "deepseek-account" ? accountProviderName : group.name
     }
   })), [state.groups, accountProviderName]);
-  const choices = (0, import_react2.useMemo)(() => groups.flatMap((group) => group.models.map((model) => ({
+  const groups = (0, import_react3.useMemo)(() => filterVisibleGroups(allGroups), [allGroups, visibility]);
+  const visibleModelCount = (0, import_react3.useMemo)(() => groups.reduce((total, group) => total + group.models.length, 0), [groups]);
+  const choices = (0, import_react3.useMemo)(() => allGroups.flatMap((group) => group.models.map((model) => ({
     group,
     model,
     selection: {
@@ -569,17 +693,17 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
       model: model.id,
       ...model.reasoning?.defaultEffort === void 0 ? {} : { reasoningEffort: model.reasoning.defaultEffort }
     }
-  }))), [groups]);
-  const scopeGroups = (0, import_react2.useMemo)(
+  }))), [allGroups]);
+  const scopeGroups = (0, import_react3.useMemo)(
     () => layered && providerId !== null ? groups.filter((group) => group.id === providerId) : groups,
     [groups, layered, providerId]
   );
-  const showSearch = (layered && providerId !== null ? scopeGroups[0]?.models.length ?? 0 : choices.length) > 4;
-  const filteredGroups = (0, import_react2.useMemo)(() => scopeGroups.map((group) => ({
+  const showSearch = (layered && providerId !== null ? scopeGroups[0]?.models.length ?? 0 : visibleModelCount) > 4;
+  const filteredGroups = (0, import_react3.useMemo)(() => scopeGroups.map((group) => ({
     ...group,
     models: (0, import_dsh_client_ui_primitives2.rankByName)(group.models, showSearch ? query.trim() : "")
   })).filter((group) => group.models.length > 0), [scopeGroups, query, showSearch]);
-  const visibleModels = (0, import_react2.useMemo)(() => filteredGroups.flatMap((group) => group.models.map((model) => ({
+  const visibleModels = (0, import_react3.useMemo)(() => filteredGroups.flatMap((group) => group.models.map((model) => ({
     provider: group.id,
     model: model.id
   }))), [filteredGroups]);
@@ -590,21 +714,26 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
   const reasoning = currentChoice?.model.reasoning;
   const effectiveEffort = state.current?.reasoningEffort ?? reasoning?.defaultEffort;
   const effortLabel = currentChoice === void 0 ? void 0 : reasoning === void 0 ? state.retainedEffort : effectiveEffort === void 0 ? t("effort.providerDefault") : reasoning.efforts.find((level) => level.id === effectiveEffort)?.name ?? effectiveEffort;
-  const effortChoices = (0, import_react2.useMemo)(() => reasoning === void 0 ? [] : [
-    ...reasoning.defaultEffort === void 0 ? [{ key: "provider-default", effort: void 0, label: t("effort.providerDefault") }] : [],
-    ...reasoning.efforts.map((effort) => ({
-      key: `effort:${effort.id}`,
-      effort: effort.id,
-      label: effort.name
-    }))
-  ], [reasoning, t]);
+  const hidesOff = currentChoice !== void 0 && OFF_HIDDEN_PROVIDERS.has(currentChoice.selection.provider);
+  const effortChoices = (0, import_react3.useMemo)(() => {
+    if (reasoning === void 0) return [];
+    const offered = hidesOff ? reasoning.efforts.filter((effort) => effort.id !== "off" || effort.id === reasoning.defaultEffort) : reasoning.efforts;
+    return [
+      ...reasoning.defaultEffort === void 0 ? [{ key: "provider-default", effort: void 0, label: t("effort.providerDefault") }] : [],
+      ...offered.map((effort) => ({
+        key: `effort:${effort.id}`,
+        effort: effort.id,
+        label: effort.name
+      }))
+    ];
+  }, [reasoning, hidesOff, t]);
   const { pending } = state;
   const busy = pending !== null;
   const reload = () => {
     lastActionRef.current = "load";
     load();
   };
-  (0, import_react2.useEffect)(() => {
+  (0, import_react3.useEffect)(() => {
     if (!open) return;
     const closeOutside = (event) => {
       if (rootRef.current?.contains(event.target) === true) return;
@@ -616,21 +745,26 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
       document.removeEventListener("mousedown", closeOutside);
     };
   }, [open]);
-  (0, import_react2.useLayoutEffect)(() => {
+  (0, import_react3.useLayoutEffect)(() => {
     if (!showSearch) {
       setQuery("");
       setHighlightedIndex(null);
     }
   }, [showSearch]);
-  const paneFocus = (0, import_react2.useRef)(null);
-  const previousShowSearch = (0, import_react2.useRef)(showSearch);
-  (0, import_react2.useEffect)(() => {
+  const paneFocus = (0, import_react3.useRef)(null);
+  const isDetail = (value) => typeof value === "object" && value.kind === "detail";
+  const previousShowSearch = (0, import_react3.useRef)(showSearch);
+  (0, import_react3.useEffect)(() => {
     const changedSearchMode = previousShowSearch.current !== showSearch;
     previousShowSearch.current = showSearch;
     const intent = paneFocus.current ?? (changedSearchMode && pane === "model" ? "drill" : null);
     paneFocus.current = null;
     if (!open || intent === null) return;
     if (intent === "drill") {
+      if (isDetail(pane)) {
+        if (menuRef.current?.contains(document.activeElement) !== true) (menuRef.current ?? triggerRef.current)?.focus();
+        return;
+      }
       if (pane === "model" && showSearch && !(0, import_dsh_client_ui_primitives2.isMobileDevice)()) {
         searchRef.current?.focus();
         return;
@@ -640,15 +774,15 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
       (target ?? triggerRef.current)?.focus();
       return;
     }
-    const cell = itemRefs.current[intent === "effort" ? 1 : 0];
+    const cell = typeof intent === "object" && intent.kind === "detail" ? Array.from(menuRef.current?.querySelectorAll("[data-model-menu-pane]") ?? []).find((button) => button.dataset.modelMenuPane === intent.pane.key) : itemRefs.current[intent === "effort" ? 1 : 0];
     (cell !== null && cell !== void 0 && !cell.disabled ? cell : triggerRef.current)?.focus();
   }, [open, pane, showSearch]);
-  (0, import_react2.useEffect)(() => {
+  (0, import_react3.useEffect)(() => {
     const viewport = groupsRef.current;
     if (viewport === null) return;
     return (0, import_dsh_client_ui_primitives.observeStickyMenuGroups)(viewport);
   }, [available, open, pane, filteredGroups]);
-  (0, import_react2.useLayoutEffect)(() => {
+  (0, import_react3.useLayoutEffect)(() => {
     if (open && pane === "model" && activeModelIndex >= 0) {
       itemRefs.current[activeModelIndex]?.scrollIntoView({ block: "nearest" });
     }
@@ -898,8 +1032,8 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
               id: `${id}-menu`,
               className: ModelSelect_default.menu,
               style: anchorStyle,
-              role: pane === "model" || pane === "provider" ? "group" : "menu",
-              "aria-label": t("menu.aria"),
+              role: pane === "model" || pane === "provider" || isDetail(pane) ? "group" : "menu",
+              "aria-label": isDetail(pane) ? pane.pane.title : t("menu.aria"),
               "aria-busy": state.status === "loading" || busy,
               children: [
                 pane === "root" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -925,6 +1059,11 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
                     },
                     reportFailure: (message) => {
                       setToast({ seq: ++toastSeq.current, text: message });
+                    },
+                    // 0.3.0 hook: lets a third-party options row open a detail pane.
+                    // On 0.2.2 no row calls it, so the detail branch stays inert.
+                    openPane: (pane2) => {
+                      drill({ kind: "detail", pane: pane2 });
                     }
                   })
                 ] }),
@@ -944,7 +1083,11 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
                           ref: itemRef(),
                           type: "button",
                           role: "menuitem",
-                          className: clsx(ModelSelect_default.option, ModelSelect_default.providerOption),
+                          className: clsx(
+                            ModelSelect_default.option,
+                            ModelSelect_default.providerOption,
+                            layered && state.current?.provider === group.id && ModelSelect_default.selected
+                          ),
                           disabled: busy,
                           onClick: () => {
                             setProviderId(group.id);
@@ -1046,7 +1189,7 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
                               className: clsx(
                                 ModelSelect_default.option,
                                 ModelSelect_default.modelOption,
-                                selected && ModelSelect_default.selected,
+                                layered && selected && ModelSelect_default.selected,
                                 index === activeModelIndex && ModelSelect_default.optionActive
                               ),
                               onMouseMove: busy || index === activeModelIndex ? void 0 : () => {
@@ -1070,7 +1213,7 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
                       })
                     }
                   ),
-                  state.status === "ready" && filteredGroups.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: ModelSelect_default.empty, role: "status", children: t(choices.length === 0 ? "empty.models" : "search.empty") })
+                  state.status === "ready" && filteredGroups.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: ModelSelect_default.empty, role: "status", children: t(visibleModelCount === 0 ? "empty.models" : query !== "" ? "search.empty" : "empty.models") })
                 ] }),
                 pane === "effort" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
                   state.error !== null && lastActionRef.current === "load" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: ModelSelect_default.error, children: [
@@ -1096,7 +1239,17 @@ function ModelSelect({ locked, available, directory, load, select, resolveText, 
                     },
                     level.key
                   )) })
-                ] })
+                ] }),
+                isDetail(pane) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: clsx(ModelSelect_default.groups, "scrollable"), children: renderSlot("conversation.input.model.pane", {
+                  locked: locked || busy,
+                  dismiss: () => {
+                    close();
+                    triggerRef.current?.focus();
+                  },
+                  reportFailure: (message) => {
+                    setToast({ seq: ++toastSeq.current, text: message });
+                  }
+                }, { entryKey: pane.pane.key }) })
               ]
             }
           ),
@@ -1155,8 +1308,8 @@ function LayeredToggle({ locked, t }) {
 }
 
 // src/client/RowBoundary.tsx
-var import_react3 = require("react");
-var RowBoundary = class extends import_react3.Component {
+var import_react4 = require("react");
+var RowBoundary = class extends import_react4.Component {
   state = { message: void 0 };
   static getDerivedStateFromError(error) {
     return { message: error instanceof Error ? error.message : String(error) };
@@ -1165,7 +1318,7 @@ var RowBoundary = class extends import_react3.Component {
   }
   render() {
     if (this.state.message !== void 0) {
-      return (0, import_react3.createElement)("div", {
+      return (0, import_react4.createElement)("div", {
         "data-diag": "row-error",
         style: { color: "#e5484d", fontSize: 11, padding: "4px 8px", wordBreak: "break-word" }
       }, `ROW-ERROR: ${this.state.message}`);
@@ -1173,6 +1326,84 @@ var RowBoundary = class extends import_react3.Component {
     return this.props.children;
   }
 };
+
+// src/client/VisibilitySection.tsx
+var import_react5 = require("react");
+
+// src/client/VisibilitySection.module.css
+var VisibilitySection_default = {
+  section: "VisibilitySection_section",
+  intro: "VisibilitySection_intro",
+  actions: "VisibilitySection_actions",
+  action: "VisibilitySection_action",
+  status: "VisibilitySection_status",
+  list: "VisibilitySection_list",
+  provider: "VisibilitySection_provider",
+  providerRow: "VisibilitySection_providerRow",
+  modelRow: "VisibilitySection_modelRow",
+  providerName: "VisibilitySection_providerName",
+  checkbox: "VisibilitySection_checkbox",
+  models: "VisibilitySection_models",
+  modelName: "VisibilitySection_modelName"
+};
+
+// src/client/VisibilitySection.tsx
+var import_jsx_runtime3 = require("react/jsx-runtime");
+function VisibilitySection({ catalog, load, t }) {
+  const id = (0, import_react5.useId)();
+  const state = (0, import_react5.useSyncExternalStore)(
+    (fn) => catalog === void 0 ? () => {
+    } : catalog.subscribe(fn),
+    () => catalog?.getSnapshot() ?? null
+  );
+  useVisibility();
+  (0, import_react5.useEffect)(() => {
+    load?.();
+  }, [load]);
+  const groups = orderModelProviders(state?.value?.groups ?? []);
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: VisibilitySection_default.section, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: VisibilitySection_default.intro, children: t("settings.description") }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: VisibilitySection_default.actions, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: VisibilitySection_default.action, onClick: () => visibilityStore.setAll(groups, true), children: t("settings.all") }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: VisibilitySection_default.action, onClick: () => visibilityStore.setAll(groups, false), children: t("settings.none") })
+    ] }),
+    state?.status === "loading" && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: VisibilitySection_default.status, children: t("settings.loading") }),
+    state?.error != null && /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: VisibilitySection_default.status, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("settings.error", { message: state.error }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: VisibilitySection_default.action, onClick: () => load?.(), children: t("settings.retry") })
+    ] }),
+    state?.status === "ready" && groups.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: VisibilitySection_default.status, children: t("settings.empty") }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: VisibilitySection_default.list, children: groups.map((group) => {
+      const allVisible = visibilityStore.isProviderFullyVisible(group.id, group.models);
+      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: VisibilitySection_default.provider, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: VisibilitySection_default.providerRow, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            "input",
+            {
+              type: "checkbox",
+              className: VisibilitySection_default.checkbox,
+              checked: allVisible,
+              onChange: (event) => visibilityStore.setProvider(group.id, group.models, event.target.checked)
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: VisibilitySection_default.providerName, children: group.id === "deepseek-account" ? t("provider.account") : group.name })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: VisibilitySection_default.models, children: group.models.map((model) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: VisibilitySection_default.modelRow, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+            "input",
+            {
+              type: "checkbox",
+              className: VisibilitySection_default.checkbox,
+              checked: visibilityStore.isModelVisible(group.id, model.id),
+              onChange: (event) => visibilityStore.setModel(group.id, model.id, event.target.checked)
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: VisibilitySection_default.modelName, children: model.name })
+        ] }, model.id)) })
+      ] }, group.id);
+    }) })
+  ] });
+}
 
 // src/client/locales.ts
 var zh = {
@@ -1203,7 +1434,15 @@ var zh = {
   "search.clear": "\u6E05\u9664\u641C\u7D22",
   "search.empty": "\u6CA1\u6709\u5339\u914D\u7684\u6A21\u578B\u3002",
   "empty.models": "\u6682\u65E0\u53EF\u7528\u6A21\u578B",
-  "empty.efforts": "\u5F53\u524D\u6A21\u578B\u672A\u63D0\u4F9B\u63A8\u7406\u7B49\u7EA7\u3002"
+  "empty.efforts": "\u5F53\u524D\u6A21\u578B\u672A\u63D0\u4F9B\u63A8\u7406\u7B49\u7EA7\u3002",
+  "settings.nav": "\u6A21\u578B\u5217\u8868\u8FC7\u6EE4",
+  "settings.description": "\u53D6\u6D88\u52FE\u9009\u7684\u4F9B\u5E94\u5546\u6216\u6A21\u578B\u4E0D\u4F1A\u51FA\u73B0\u5728\u4F1A\u8BDD\u6A21\u578B\u5217\u8868\u548C /model \u5217\u8868\u4E2D\u3002\u672A\u52FE\u9009\u7684\u6A21\u578B\u65E0\u6CD5\u5207\u6362\u3002",
+  "settings.all": "\u5168\u9009",
+  "settings.none": "\u5168\u4E0D\u9009",
+  "settings.loading": "\u6B63\u5728\u52A0\u8F7D\u6A21\u578B\u5217\u8868\u2026",
+  "settings.error": "\u6A21\u578B\u5217\u8868\u52A0\u8F7D\u5931\u8D25\uFF1A{message}",
+  "settings.retry": "\u91CD\u8BD5",
+  "settings.empty": "\u6CA1\u6709\u68C0\u6D4B\u5230\u7684\u6A21\u578B\u3002"
 };
 var en = {
   "provider.account": "DeepSeek Account",
@@ -1233,7 +1472,15 @@ var en = {
   "search.clear": "Clear search",
   "search.empty": "No matching models.",
   "empty.models": "No models available.",
-  "empty.efforts": "This model provides no reasoning effort levels."
+  "empty.efforts": "This model provides no reasoning effort levels.",
+  "settings.nav": "Model list filter",
+  "settings.description": "Unchecked providers and models are hidden from the conversation menu and the /model list. Hidden models cannot be selected.",
+  "settings.all": "Select all",
+  "settings.none": "Clear all",
+  "settings.loading": "Loading models\u2026",
+  "settings.error": "Failed to load the model list: {message}",
+  "settings.retry": "Retry",
+  "settings.empty": "No models detected."
 };
 var ja = {
   "provider.account": "DeepSeek \u30A2\u30AB\u30A6\u30F3\u30C8",
@@ -1263,7 +1510,15 @@ var ja = {
   "search.clear": "\u691C\u7D22\u3092\u30AF\u30EA\u30A2",
   "search.empty": "\u4E00\u81F4\u3059\u308B\u30E2\u30C7\u30EB\u304C\u3042\u308A\u307E\u305B\u3093\u3002",
   "empty.models": "\u5229\u7528\u53EF\u80FD\u306A\u30E2\u30C7\u30EB\u304C\u3042\u308A\u307E\u305B\u3093\u3002",
-  "empty.efforts": "\u3053\u306E\u30E2\u30C7\u30EB\u306B\u306F\u63A8\u8AD6\u5F37\u5EA6\u306E\u8A2D\u5B9A\u304C\u3042\u308A\u307E\u305B\u3093\u3002"
+  "empty.efforts": "\u3053\u306E\u30E2\u30C7\u30EB\u306B\u306F\u63A8\u8AD6\u5F37\u5EA6\u306E\u8A2D\u5B9A\u304C\u3042\u308A\u307E\u305B\u3093\u3002",
+  "settings.nav": "\u30E2\u30C7\u30EB\u4E00\u89A7\u30D5\u30A3\u30EB\u30BF\u30FC",
+  "settings.description": "\u30C1\u30A7\u30C3\u30AF\u3092\u5916\u3057\u305F\u30D7\u30ED\u30D0\u30A4\u30C0\u30FC\u3068\u30E2\u30C7\u30EB\u306F\u3001\u4F1A\u8A71\u306E\u30E2\u30C7\u30EB\u4E00\u89A7\u3068 /model \u4E00\u89A7\u306B\u8868\u793A\u3055\u308C\u307E\u305B\u3093\u3002\u975E\u8868\u793A\u306E\u30E2\u30C7\u30EB\u306F\u9078\u629E\u3067\u304D\u307E\u305B\u3093\u3002",
+  "settings.all": "\u3059\u3079\u3066\u9078\u629E",
+  "settings.none": "\u3059\u3079\u3066\u89E3\u9664",
+  "settings.loading": "\u30E2\u30C7\u30EB\u4E00\u89A7\u3092\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026",
+  "settings.error": "\u30E2\u30C7\u30EB\u4E00\u89A7\u306E\u8AAD\u307F\u8FBC\u307F\u306B\u5931\u6557\u3057\u307E\u3057\u305F: {message}",
+  "settings.retry": "\u518D\u8A66\u884C",
+  "settings.empty": "\u30E2\u30C7\u30EB\u304C\u691C\u51FA\u3055\u308C\u307E\u305B\u3093\u3067\u3057\u305F\u3002"
 };
 var es = {
   "provider.account": "Cuenta DeepSeek",
@@ -1293,7 +1548,15 @@ var es = {
   "search.clear": "Borrar b\xFAsqueda",
   "search.empty": "No hay modelos coincidentes.",
   "empty.models": "No hay modelos disponibles.",
-  "empty.efforts": "Este modelo no proporciona niveles de esfuerzo de razonamiento."
+  "empty.efforts": "Este modelo no proporciona niveles de esfuerzo de razonamiento.",
+  "settings.nav": "Filtro de lista de modelos",
+  "settings.description": "Los proveedores y modelos desmarcados no aparecen en la lista de modelos de la conversaci\xF3n ni en la lista /model. Los modelos ocultos no se pueden seleccionar.",
+  "settings.all": "Seleccionar todo",
+  "settings.none": "Desmarcar todo",
+  "settings.loading": "Cargando modelos\u2026",
+  "settings.error": "No se pudo cargar la lista de modelos: {message}",
+  "settings.retry": "Reintentar",
+  "settings.empty": "No se detectaron modelos."
 };
 var fr = {
   "provider.account": "Compte DeepSeek",
@@ -1323,7 +1586,15 @@ var fr = {
   "search.clear": "Effacer la recherche",
   "search.empty": "Aucun mod\xE8le correspondant.",
   "empty.models": "Aucun mod\xE8le disponible.",
-  "empty.efforts": "Ce mod\xE8le ne fournit aucun niveau d\u2019effort de raisonnement."
+  "empty.efforts": "Ce mod\xE8le ne fournit aucun niveau d\u2019effort de raisonnement.",
+  "settings.nav": "Filtre de la liste des mod\xE8les",
+  "settings.description": "Les fournisseurs et mod\xE8les d\xE9coch\xE9s n\u2019apparaissent ni dans la liste des mod\xE8les de la conversation ni dans la liste /model. Les mod\xE8les masqu\xE9s ne peuvent pas \xEAtre s\xE9lectionn\xE9s.",
+  "settings.all": "Tout cocher",
+  "settings.none": "Tout d\xE9cocher",
+  "settings.loading": "Chargement des mod\xE8les\u2026",
+  "settings.error": "\xC9chec du chargement de la liste des mod\xE8les\xA0: {message}",
+  "settings.retry": "R\xE9essayer",
+  "settings.empty": "Aucun mod\xE8le d\xE9tect\xE9."
 };
 var de = {
   "provider.account": "DeepSeek-Konto",
@@ -1353,7 +1624,15 @@ var de = {
   "search.clear": "Suche l\xF6schen",
   "search.empty": "Keine passenden Modelle.",
   "empty.models": "Keine Modelle verf\xFCgbar.",
-  "empty.efforts": "Dieses Modell liefert keine Argumentationsaufwandsstufen."
+  "empty.efforts": "Dieses Modell liefert keine Argumentationsaufwandsstufen.",
+  "settings.nav": "Modelllistenfilter",
+  "settings.description": "Abgew\xE4hlte Anbieter und Modelle erscheinen weder in der Modellliste des Gespr\xE4chs noch in der /model-Liste. Ausgeblendete Modelle k\xF6nnen nicht ausgew\xE4hlt werden.",
+  "settings.all": "Alle ausw\xE4hlen",
+  "settings.none": "Alle abw\xE4hlen",
+  "settings.loading": "Modelle werden geladen\u2026",
+  "settings.error": "Modellliste konnte nicht geladen werden: {message}",
+  "settings.retry": "Erneut versuchen",
+  "settings.empty": "Keine Modelle gefunden."
 };
 var ru = {
   "provider.account": "DeepSeek \u0410\u043A\u043A\u0430\u0443\u043D\u0442",
@@ -1383,7 +1662,15 @@ var ru = {
   "search.clear": "\u041E\u0447\u0438\u0441\u0442\u0438\u0442\u044C \u043F\u043E\u0438\u0441\u043A",
   "search.empty": "\u041D\u0435\u0442 \u043F\u043E\u0434\u0445\u043E\u0434\u044F\u0449\u0438\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439.",
   "empty.models": "\u041D\u0435\u0442 \u0434\u043E\u0441\u0442\u0443\u043F\u043D\u044B\u0445 \u043C\u043E\u0434\u0435\u043B\u0435\u0439.",
-  "empty.efforts": "\u042D\u0442\u0430 \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u043E\u0431\u0435\u0441\u043F\u0435\u0447\u0438\u0432\u0430\u0435\u0442 \u043E\u0431\u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0443\u0440\u043E\u0432\u043D\u0435\u0439 \u0443\u0441\u0438\u043B\u0438\u0439."
+  "empty.efforts": "\u042D\u0442\u0430 \u043C\u043E\u0434\u0435\u043B\u044C \u043D\u0435 \u043E\u0431\u0435\u0441\u043F\u0435\u0447\u0438\u0432\u0430\u0435\u0442 \u043E\u0431\u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u0443\u0440\u043E\u0432\u043D\u0435\u0439 \u0443\u0441\u0438\u043B\u0438\u0439.",
+  "settings.nav": "\u0424\u0438\u043B\u044C\u0442\u0440 \u0441\u043F\u0438\u0441\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0435\u0439",
+  "settings.description": "\u0421\u043D\u044F\u0442\u044B\u0435 \u0444\u043B\u0430\u0436\u043A\u0438 \u043F\u043E\u0441\u0442\u0430\u0432\u0449\u0438\u043A\u0438 \u0438 \u043C\u043E\u0434\u0435\u043B\u0438 \u043D\u0435 \u043E\u0442\u043E\u0431\u0440\u0430\u0436\u0430\u044E\u0442\u0441\u044F \u0432 \u0441\u043F\u0438\u0441\u043A\u0435 \u043C\u043E\u0434\u0435\u043B\u0435\u0439 \u0440\u0430\u0437\u0433\u043E\u0432\u043E\u0440\u0430 \u0438 \u0432 \u0441\u043F\u0438\u0441\u043A\u0435 /model. \u0421\u043A\u0440\u044B\u0442\u044B\u0435 \u043C\u043E\u0434\u0435\u043B\u0438 \u043D\u0435\u043B\u044C\u0437\u044F \u0432\u044B\u0431\u0440\u0430\u0442\u044C.",
+  "settings.all": "\u0412\u044B\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435",
+  "settings.none": "\u0421\u043D\u044F\u0442\u044C \u0432\u0441\u0435",
+  "settings.loading": "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0435\u0439\u2026",
+  "settings.error": "\u041D\u0435 \u0443\u0434\u0430\u043B\u043E\u0441\u044C \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0441\u043F\u0438\u0441\u043E\u043A \u043C\u043E\u0434\u0435\u043B\u0435\u0439: {message}",
+  "settings.retry": "\u041F\u043E\u0432\u0442\u043E\u0440\u0438\u0442\u044C",
+  "settings.empty": "\u041C\u043E\u0434\u0435\u043B\u0438 \u043D\u0435 \u043E\u0431\u043D\u0430\u0440\u0443\u0436\u0435\u043D\u044B."
 };
 var pt = {
   "provider.account": "DeepSeek Conta",
@@ -1413,7 +1700,15 @@ var pt = {
   "search.clear": "Limpar pesquisa",
   "search.empty": "N\xE3o h\xE1 modelos correspondentes.",
   "empty.models": "Nenhum modelo dispon\xEDvel.",
-  "empty.efforts": "Este modelo n\xE3o fornece n\xEDveis de esfor\xE7o de racioc\xEDnio."
+  "empty.efforts": "Este modelo n\xE3o fornece n\xEDveis de esfor\xE7o de racioc\xEDnio.",
+  "settings.nav": "Filtro da lista de modelos",
+  "settings.description": "Provedores e modelos desmarcados n\xE3o aparecem na lista de modelos da conversa nem na lista /model. Modelos ocultos n\xE3o podem ser selecionados.",
+  "settings.all": "Selecionar todos",
+  "settings.none": "Limpar todos",
+  "settings.loading": "Carregando modelos\u2026",
+  "settings.error": "Falha ao carregar a lista de modelos: {message}",
+  "settings.retry": "Tentar novamente",
+  "settings.empty": "Nenhum modelo detectado."
 };
 
 // src/client/index.ts
@@ -1422,7 +1717,7 @@ function rowId(providerId, modelId) {
 }
 function optionsOf(directory, t) {
   const rows = [];
-  for (const group of orderModelProviders(directory.groups)) {
+  for (const group of filterVisibleGroups(orderModelProviders(directory.groups))) {
     const name = group.id === "deepseek-account" ? t("provider.account") : group.name;
     for (const model of group.models) {
       rows.push({
@@ -1459,9 +1754,16 @@ function selectionOf(state, id) {
 }
 var NS = "model";
 function GuardedLayeredToggle(props) {
-  return (0, import_react4.createElement)(RowBoundary, null, (0, import_react4.createElement)(LayeredToggle, props));
+  return (0, import_react6.createElement)(RowBoundary, null, (0, import_react6.createElement)(LayeredToggle, props));
 }
-var inject = ["commandUi", "locale", "sessions", "slots", "remote", "remote.session"];
+var inject = [
+  "commandUi",
+  "locale",
+  "sessions",
+  "slots",
+  "remote",
+  "remote.session"
+];
 function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), "model-list-layered: dictionaries");
   const t = ctx.locale.bind(NS);
@@ -1469,13 +1771,12 @@ function apply(ctx) {
   ctx.inject(["commandUi", "modelDirectories"], (scope) => {
     const command = scope.get("commandUi");
     const models = scope.modelDirectories;
-    const sessions = scope.sessions;
     scope.effect(() => command.register({
       name: "model",
       label: () => t("command.label"),
       description: () => t("command.description"),
       icon: import_dsh_client_ui_primitives4.IconDataOutlineRegular,
-      available: (session) => sessions.subagentAddress(session.sessionId) === void 0,
+      available: (session) => models.isSelectable(session.sessionId),
       ui: {
         kind: "popupSelect",
         searchMode: "fuzzy-label",
@@ -1485,13 +1786,13 @@ function apply(ctx) {
           noResults: t("search.empty")
         }),
         options: async (session) => {
-          if (sessions.subagentAddress(session.sessionId) !== void 0) {
+          if (!models.isSelectable(session.sessionId)) {
             throw new Error("model selection is unavailable for addressed subagent sessions");
           }
           return optionsOf(await models.directoryFor(session.sessionId).load(), t);
         },
         onSelect: async (option, session) => {
-          if (sessions.subagentAddress(session.sessionId) !== void 0) {
+          if (!models.isSelectable(session.sessionId)) {
             throw new Error("model selection is unavailable for addressed subagent sessions");
           }
           const directory = models.directoryFor(session.sessionId);
@@ -1510,18 +1811,21 @@ function apply(ctx) {
   });
   ctx.inject(["slots", "modelDirectories"], (scope) => {
     const models = scope.modelDirectories;
-    const sessions = scope.sessions;
     scope.slots.inject("conversation.input.model", () => {
       const seat = scope.slots.register({
         name: "conversation.input.model",
         locale: NS,
         children: {
           "conversation.input.model.label": { kind: "single", scope: "session", inline: true },
-          "conversation.input.model.options": { kind: "list", scope: "session" }
+          "conversation.input.model.options": { kind: "list", scope: "session" },
+          // 0.3.0 added this keyed child for plugin-owned detail panes. We only
+          // declare it so third parties can register into it without a
+          // SlotOwnershipError; our own menu does not use a detail pane.
+          "conversation.input.model.pane": { kind: "keyed", scope: "session" }
         },
         inject: (sessionId) => {
           const directory = models.directoryFor(sessionId);
-          const available = sessions.subagentAddress(sessionId) === void 0;
+          const available = models.isSelectable(sessionId);
           return {
             available,
             directory: directory.store,
@@ -1541,6 +1845,21 @@ function apply(ctx) {
       }, GuardedLayeredToggle));
       return seat;
     });
+  });
+  ctx.inject(["slots", "modelDirectories"], (scope) => {
+    const catalog = scope.modelDirectories.catalogDirectory;
+    const load = () => {
+      catalog.load().catch(() => {
+      });
+    };
+    scope.slots.inject("settings.section", () => scope.slots.register({
+      name: "settings.section",
+      id: "model-list-visibility",
+      order: 40,
+      label: () => t("settings.nav"),
+      locale: NS,
+      inject: () => ({ catalog: catalog.store, load, t })
+    }, VisibilitySection));
   });
 }
 

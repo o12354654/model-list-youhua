@@ -17,9 +17,11 @@ import { Service } from '@deepseek-ai/cordis'
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
+import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { WeakMapWithValues } from './weak-map-with-values.ts'
 import { ModelCatalogDirectory } from './catalog.ts'
-import { ModelDirectory } from './directory.ts'
+import { ModelDirectory, modelSelectable } from './directory.ts'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -41,6 +43,15 @@ export class ModelDirectoryResolver extends Service {
   private readonly catalog: ModelCatalogDirectory
 
   /**
+   * The shared Host-generation catalog. Exposed read-only so the settings page
+   * can enumerate every provider/model for the visibility switches without
+   * owning a second catalog or depending on a session being open.
+   */
+  get catalogDirectory(): ModelCatalogDirectory {
+    return this.catalog
+  }
+
+  /**
    * @param ctx - owning root context (the service registers itself as `models`).
    */
   constructor(ctx: Context) {
@@ -59,6 +70,21 @@ export class ModelDirectoryResolver extends Service {
   }
 
   /**
+   * Version-aware model-selection gate. 0.3.0 (detected by `remote.models`)
+   * additionally allows continuable subagents; 0.2.2 keeps only ordinary
+   * sessions, so an addressed child is still excluded on the old host.
+   * @param sessionId - the session to check.
+   * @returns whether the /model popup and composer seat may be shown.
+   */
+  isSelectable(sessionId: SessionId): boolean {
+    const remote = this.ctx.remote as typeof this.ctx.remote & { models?: unknown }
+    const address = remote.models === undefined
+      ? undefined
+      : this.ctx.sessions.subagentAddress(sessionId)
+    return modelSelectable(address)
+  }
+
+  /**
    * Resolve the per-session shared directory (lazy; the scope disposer
    * removes and disposes it). Unknown sessions fail loud.
    * @param sessionId - the owning session.
@@ -73,10 +99,37 @@ export class ModelDirectoryResolver extends Service {
     if (binding === undefined) throw new Error(`ui-model-selection: session "${String(sessionId)}" resolved no binding`)
     const existing = live.directories.get(binding)
     if (existing !== undefined) return existing
+    // The Directory takes a submit callback instead of a service object: 0.3.0
+    // routes ordinary sessions through `remote.session.selectModel` and
+    // continuable subagents through `remote.subagents.selectModelByUser` (see
+    // the official 0.3.0 resolver). 0.2.2 has neither `remote.models` nor
+    // `remote.subagents`, so it falls back to the `sessions` face it always had.
+    const remote = this.ctx.remote as typeof this.ctx.remote & {
+      models?: unknown
+      subagents?: {
+        selectModelByUser: (input: { childSessionId: SessionId } & ModelSelection) => Promise<RemoteResult<unknown>>
+      }
+    }
+    const selectModel = (selection: ModelSelection): Promise<RemoteResult<unknown>> => {
+      const address = sessions.subagentAddress(sessionId)
+      if (address !== undefined && remote.subagents?.selectModelByUser !== undefined) {
+        return remote.subagents.selectModelByUser({ childSessionId: sessionId, ...selection })
+      }
+      // Ordinary sessions on both generations use the session RPC. 0.3.0
+      // keeps `remote.session.selectModel`; 0.2.2 lacks it, so fall back to
+      // the `sessions` face when needed.
+      const sessionRemote = this.ctx.remote.session as typeof this.ctx.remote.session & {
+        selectModel?: (input: { sessionId: SessionId } & ModelSelection) => Promise<RemoteResult<unknown>>
+      }
+      if (sessionRemote.selectModel !== undefined) {
+        return sessionRemote.selectModel({ sessionId, ...selection })
+      }
+      return this.ctx.sessions.selectModel({ sessionId, ...selection })
+    }
     const directory = new ModelDirectory(
-      this.ctx.remote.session,
+      selectModel,
       sessionId,
-      () => sessions.subagentAddress(sessionId) === undefined,
+      () => this.isSelectable(sessionId),
       this.catalog,
       binding.session.projections.faceOf('modelSelection'),
       () => binding.session.getSnapshot().blank,

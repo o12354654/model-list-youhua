@@ -19,19 +19,24 @@ import type { CommandUiContract, SelectOption } from '@deepseek-ai/dsh-client-ui
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@deepseek-ai/dsh-client-locale/client'
+// Type-only: pulls the settings section SlotMap merge ('settings.section').
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import { IconDataOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createElement } from 'react'
 import type { ModelDirectoryState } from './directory.ts'
+import { modelSelectable } from './directory.ts'
 import { ModelDirectoryResolver } from './service.ts'
 import type { ModelSelectInjected } from './slots.ts'
 import { ModelSelect } from './ModelSelect.tsx'
 import { LayeredToggle, type LayeredToggleProps } from './LayeredToggle.tsx'
 import { RowBoundary } from './RowBoundary.tsx'
+import { VisibilitySection, type VisibilitySectionInjected } from './VisibilitySection.tsx'
 import { en, ja, es, fr, de, ru, pt, zh, type ModelKey } from './locales.ts'
 import { orderModelProviders } from './provider-order.ts'
+import { filterVisibleGroups } from './visibility.ts'
 
 export { ModelDirectory } from './directory.ts'
 export type { ModelDirectoryState } from './directory.ts'
@@ -54,7 +59,7 @@ function rowId(providerId: string, modelId: string): string {
 /** Flatten the directory into popup rows; failure rows are listed for visibility but never selectable. */
 function optionsOf(directory: ModelDirectoryState, t: TranslateNS<'model'>): SelectOption[] {
   const rows: SelectOption[] = []
-  for (const group of orderModelProviders(directory.groups)) {
+  for (const group of filterVisibleGroups(orderModelProviders(directory.groups))) {
     const name = group.id === 'deepseek-account' ? t('provider.account') : group.name
     for (const model of group.models) {
       rows.push({
@@ -112,7 +117,9 @@ function GuardedLayeredToggle(props: LayeredToggleProps) {
 }
 
 /** Required services: the contribution registry, the seat's slot registry, locale, and the service's own faces. */
-export const inject = ['commandUi', 'locale', 'sessions', 'slots', 'remote', 'remote.session']
+export const inject = [
+  'commandUi', 'locale', 'sessions', 'slots', 'remote', 'remote.session',
+]
 
 /**
  * Client plugin body: mount ModelDirectoryResolver, register the `model` dictionaries,
@@ -133,13 +140,12 @@ export function apply(ctx: ClientContext): void {
   ctx.inject(['commandUi', 'modelDirectories'], (scope: ClientContext) => {
     const command = scope.get('commandUi') as CommandUiContract
     const models = scope.modelDirectories
-    const sessions = scope.sessions
     scope.effect(() => command.register({
       name: 'model',
       label: () => t('command.label'),
       description: () => t('command.description'),
       icon: IconDataOutlineRegular,
-      available: session => sessions.subagentAddress(session.sessionId) === undefined,
+      available: session => models.isSelectable(session.sessionId),
       ui: {
         kind: 'popupSelect',
         searchMode: 'fuzzy-label',
@@ -149,13 +155,13 @@ export function apply(ctx: ClientContext): void {
           noResults: t('search.empty'),
         }),
         options: async (session) => {
-          if (sessions.subagentAddress(session.sessionId) !== undefined) {
+          if (!models.isSelectable(session.sessionId)) {
             throw new Error('model selection is unavailable for addressed subagent sessions')
           }
           return optionsOf(await models.directoryFor(session.sessionId).load(), t)
         },
         onSelect: async (option, session) => {
-          if (sessions.subagentAddress(session.sessionId) !== undefined) {
+          if (!models.isSelectable(session.sessionId)) {
             throw new Error('model selection is unavailable for addressed subagent sessions')
           }
           const directory = models.directoryFor(session.sessionId)
@@ -176,7 +182,6 @@ export function apply(ctx: ClientContext): void {
   // Entry 2: the composer's named model seat over the SAME directory.
   ctx.inject(['slots', 'modelDirectories'], (scope: ClientContext) => {
     const models = scope.modelDirectories
-    const sessions = scope.sessions
     scope.slots.inject('conversation.input.model', () => {
       const seat = scope.slots.register({
         name: 'conversation.input.model',
@@ -184,10 +189,14 @@ export function apply(ctx: ClientContext): void {
         children: {
           'conversation.input.model.label': { kind: 'single', scope: 'session', inline: true },
           'conversation.input.model.options': { kind: 'list', scope: 'session' },
+          // 0.3.0 added this keyed child for plugin-owned detail panes. We only
+          // declare it so third parties can register into it without a
+          // SlotOwnershipError; our own menu does not use a detail pane.
+          'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
         },
         inject: (sessionId): ModelSelectInjected => {
           const directory = models.directoryFor(sessionId)
-          const available = sessions.subagentAddress(sessionId) === undefined
+          const available = models.isSelectable(sessionId)
           return {
             available,
             directory: directory.store,
@@ -211,5 +220,21 @@ export function apply(ctx: ClientContext): void {
       }, GuardedLayeredToggle))
       return seat
     })
+  })
+
+  // Entry 3: the Settings page that decides which providers/models are shown.
+  // It shares the same catalog service as the two selectors, so a change here
+  // is reflected by both without another copy of the catalog.
+  ctx.inject(['slots', 'modelDirectories'], (scope: ClientContext) => {
+    const catalog = scope.modelDirectories.catalogDirectory
+    const load = (): void => { catalog.load().catch(() => { /* surfaced on the store */ }) }
+    scope.slots.inject('settings.section', () => scope.slots.register({
+      name: 'settings.section',
+      id: 'model-list-visibility',
+      order: 40,
+      label: () => t('settings.nav'),
+      locale: NS,
+      inject: (): VisibilitySectionInjected => ({ catalog: catalog.store, load, t }),
+    }, VisibilitySection))
   })
 }
