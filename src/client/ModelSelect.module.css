@@ -431,3 +431,45 @@
 .backRow {
   color: var(--dsw-alias-label-tertiary);
 }
+
+/* Fallback MenuGroup styling for hosts whose primitives package predates
+ * MenuGroup (0.2.0-rc.1). Mirrors primitives' MenuGroup.module.css and is
+ * keyed on the same data-* attributes the observer toggles. Unused whenever
+ * the host supplies its own MenuGroup. */
+.menuGroup {
+  position: relative;
+}
+
+.menuGroup + .menuGroup {
+  margin-top: 3px;
+}
+
+.menuGroupStart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.menuGroupHeading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 7px 2px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.menuGroupHeading[data-stuck] {
+  background: var(--dsw-alias-menu-group-header-fill);
+}
+
+:global(html:not([data-platform='darwin'])) .menuGroupHeading {
+  border-radius: var(--dsw-radius-md);
+}

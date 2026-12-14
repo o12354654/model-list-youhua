@@ -14,7 +14,14 @@
 
 .actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.hiddenSummary {
+  margin-left: auto;
+  color: var(--dsw-alias-label-secondary);
+  white-space: nowrap;
 }
 
 .action {
@@ -50,36 +57,132 @@
   gap: 8px;
 }
 
+/* Capsule row: a rounded bar whose body is the expand button; the
+   visibility checkbox rides beside it as a sibling. */
 .provider {
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: var(--dsw-radius-md);
-  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.providerRow,
-.modelRow {
+.pill {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+}
+
+/* Highlight the whole capsule from hover/focus landing on its button. */
+.pill:has(.pillButton:hover) {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+/* The group holding the session's current model: a soft tint plus the
+   selected border. Both tokens flip with the host theme on their own, and the
+   second selector keeps the marker on while the pointer rests on the capsule
+   (hover alone would be more specific than a single class). */
+.pillActive,
+.pill:has(.pillButton:hover).pillActive {
+  background: var(--dsw-alias-interactive-bg-active);
+  border-color: var(--dsw-alias-border-selected);
+}
+
+.pill:has(.pillButton:focus-visible) {
+  box-shadow: 0 0 0 2px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+}
+
+.pillButton {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
+.pillButton:disabled {
+  color: var(--dsw-alias-label-dimmed);
+  cursor: default;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-caption);
+  transition: transform 120ms ease;
+}
+
+.chevronCollapsed {
+  transform: rotate(-90deg);
+}
+
 .providerName {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 500;
 }
 
+.providerCount {
+  flex: none;
+  margin-left: auto;
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .checkbox {
+  flex: none;
   accent-color: var(--dsw-alias-state-business-primary);
   width: 16px;
   height: 16px;
   cursor: pointer;
 }
 
+/* Dropdown panel: an elevated card under the capsule, matching the model
+   menu surface (strokes + prominent elevation + rebinding scrollbar). */
 .models {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 0 0 24px;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-alias-bg-module-platform);
+  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
+  box-shadow: var(--dsw-elevation-prominent);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+}
+
+.models[hidden] {
+  display: none;
+}
+
+.modelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border-radius: var(--dsw-radius-sm);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .modelRow:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+  }
 }
 
 .modelName {

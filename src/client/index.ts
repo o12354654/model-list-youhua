@@ -27,6 +27,7 @@ import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
 import { IconDataOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
 import { createElement } from 'react'
 import type { ModelDirectoryState } from './directory.ts'
+import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { modelSelectable } from './directory.ts'
 import { ModelDirectoryResolver } from './service.ts'
 import type { ModelSelectInjected } from './slots.ts'
@@ -225,16 +226,33 @@ export function apply(ctx: ClientContext): void {
   // Entry 3: the Settings page that decides which providers/models are shown.
   // It shares the same catalog service as the two selectors, so a change here
   // is reflected by both without another copy of the catalog.
-  ctx.inject(['slots', 'modelDirectories'], (scope: ClientContext) => {
+  ctx.inject(['slots', 'modelDirectories', 'sessions'], (scope: ClientContext) => {
     const catalog = scope.modelDirectories.catalogDirectory
     const load = (): void => { catalog.load().catch(() => { /* surfaced on the store */ }) }
+    // The section itself is global, so "the current model" means the model the
+    // main-view session is on — read from the SAME per-session directory the
+    // composer seat renders, which keeps the highlight and the menu in step.
+    // The store is returned rather than a value so the section can subscribe
+    // and light the group up once the catalog finishes loading. Every step is
+    // best-effort: no main session, no binding or a scope that fails to resolve
+    // all yield `null`, and the section then opens with every group collapsed.
+    const activeDirectory = (): SnapshotStore<ModelDirectoryState> | null => {
+      try {
+        const main = Object.values(scope.sessions.list.getSnapshot().byId)
+          .find(summary => (summary.retainedBy?.mainView ?? 0) > 0)
+        if (main === undefined) return null
+        return scope.modelDirectories.directoryFor(main.id).store
+      } catch {
+        return null
+      }
+    }
     scope.slots.inject('settings.section', () => scope.slots.register({
       name: 'settings.section',
       id: 'model-list-visibility',
       order: 40,
       label: () => t('settings.nav'),
       locale: NS,
-      inject: (): VisibilitySectionInjected => ({ catalog: catalog.store, load, t }),
+      inject: (): VisibilitySectionInjected => ({ catalog: catalog.store, load, t, activeDirectory }),
     }, VisibilitySection))
   })
 }

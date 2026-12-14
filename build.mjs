@@ -44,11 +44,17 @@ const factory = js.text
 const bundle = `/* ${ID} — built by build.mjs; edit src/client instead. */
 (() => {
   const STYLE_ID = '${ID}/style'
-  if (typeof document !== 'undefined' && document.getElementById(STYLE_ID) === null) {
-    const style = document.createElement('style')
-    style.id = STYLE_ID
+  if (typeof document !== 'undefined') {
+    // Idempotent on purpose: a hot re-load of this factory finds the <style> an
+    // earlier run inserted and rewrites its text, instead of leaving the stale
+    // sheet in place (which is how a rebuilt bundle used to render unstyled).
+    let style = document.getElementById(STYLE_ID)
+    if (style === null) {
+      style = document.createElement('style')
+      style.id = STYLE_ID
+      document.head.appendChild(style)
+    }
     style.textContent = ${JSON.stringify(style)}
-    document.head.appendChild(style)
   }
   window.__ModuleLoader__.load({
     id: ${JSON.stringify(ID)},

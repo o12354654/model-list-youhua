@@ -17,7 +17,8 @@
 
 设置里新增「模型列表过滤」分区，列出宿主检测到的所有供应商和模型：
 
-- 勾选才显示：取消勾选的供应商/模型不会出现在会话模型菜单和 `/model` 列表里，也就无法切换过去。供应商行可以整行勾选/取消，下面缩进的是它各自的模型。
+- 勾选才显示：取消勾选的供应商/模型不会出现在会话模型菜单和 `/model` 列表里，也就无法切换过去。供应商行可以整行勾选/取消，下面缩进的是它各自的模型。供应商只勾了一部分模型时显示半选状态。
+- 每个供应商是一条圆角胶囊：左侧勾选框管显隐，右侧「可见数/总数」加箭头，点胶囊整条即下拉出模型面板（浮起卡片样式，行有 hover 高亮）；顶部还有「已隐藏 N / 共 M」汇总。**默认全部收起**（供应商多时一屏看全），当前会话正在用的那个供应商例外——它自动展开，并用主题自适应的浅色底 + 选中描边标出来。展开状态只是浏览偏好，不存盘、重新进入设置页即恢复默认。
 - 顶部有「全选 / 全不选」。
 - 当前正在用的模型即使被取消勾选，仍会显示在输入框的 trigger 上（保持状态可见），只是不会出现在可切换列表里。
 - 勾选状态存在浏览器 `localStorage`（键 `dsh.model-list-layered.visibility`），刷新后保持，不写进会话、不影响会话内容。
@@ -32,9 +33,37 @@
 - 因此 `cordis.patch.yml` 把官方 `@deepseek-ai/dsh-client-ui-model-selection` 标成
   `disabled: true`，本插件用 `src/client/` 里那份源码（同一份目录服务、`/model`
   命令、座位组件）完整替代它。
-- `src/client/` 是从官方包拷出来的源码，改动只有三处：分层 pane（`ModelSelect.tsx`）、
-  「启用模型列表优化」开关（`LayeredToggle.tsx` + `layered.ts`）、以及两份须内联的依赖
-  （`clsx.ts`、`weak-map-with-values.ts`，因为浏览器模块表不提供它们）。
+- `src/client/` 是从官方包拷出来的源码，改动只有几处：分层 pane（`ModelSelect.tsx`）、
+  「启用模型列表优化」开关（`LayeredToggle.tsx` + `layered.ts`）、两份须内联的依赖
+  （`clsx.ts`、`weak-map-with-values.ts`，因为浏览器模块表不提供它们），以及一个跨版本
+  兼容层 `prim-compat.ts`（见下）。
+
+## 0.2.x 兼容
+
+单个 `client.js` 覆盖 DSH `0.2.0-rc.1` 起的所有 0.2.x 子版本（`engines.dsh:
+>=0.2.0-rc.1 <0.4.0`），0.3.x 保持原样。0.2.x 的 `conversation.input.model`
+子槽分四个阶段演进，本插件统一「禁用官方 + 整包重提供座位」，自行声明
+`label` / `options` / `pane` 三个子槽，因此各阶段都可用：
+
+| 阶段 | 版本 | 宿主子槽 |
+| --- | --- | --- |
+| A | 0.2.0-rc.1/2、0.2.1-alpha.1~4 | 无 |
+| B | 0.2.1-alpha.5、0.2.1-rc.1~5、0.2.2-alpha.2/3、0.2.2-rc.1 | label |
+| C | 0.2.2-rc.2~rc.5 | label + options |
+| D | 0.2.3-alpha.1~4 | label + options + pane |
+
+跨版本的第二个坑是 primitives 包的部分符号在个别版本缺失；`prim-compat.ts`
+按「宿主有就用宿主的、没有才回退到逐行复刻的实现」处理，不影响已具备该符号的版本：
+
+| 符号 | 缺失版本 |
+| --- | --- |
+| `isMobileDevice` | 0.2.0-rc.1/2、0.2.1-alpha.1~rc.5 |
+| `MenuGroup` / `observeStickyMenuGroups` | 0.2.0-rc.1 |
+| `rankByName` | 0.2.3-alpha.1~4 |
+
+分段经验证：A/B 两档的子槽可由插件自行声明——slot 的重复声明检查只在
+**别人已经声明**时才报错，官方 entry 禁用后不存在冲突（0.2.0-rc.1 的 slots
+包已实测）。
 
 ## 构建
 
@@ -84,8 +113,8 @@ dsh plugin add dsh-model-list-layered
 - 子会话选择改走 `remote.subagents.selectModelByUser`，普通会话沿用 `remote.session.selectModel`，老宿主回退到 `sessions.selectModel`；
 - 移植 0.3.0 的推理档位处理：DeepSeek 自有渠道隐藏 `off` 档（除非它就是模型默认档）。
 
-`package.json` 的 `engines.dsh` 声明为 `>=0.2.2-rc.5 <0.4.0`，覆盖上述两版；有它时 peerDependencies
-不再参与版本判定。
+`package.json` 的 `engines.dsh` 声明为 `>=0.2.0-rc.1 <0.4.0`，覆盖上表全部 0.2.x 及 0.3.0；有它时
+peerDependencies 不再参与版本判定。
 
 本插件整包替代官方选择器，对 DSH 客户端内部结构敏感。大版本升级后如果模型菜单消失、或启动日志
 多一行 `1 entry did not activate`，先在插件面板禁用本插件确认官方菜单能恢复，再按「出问题时怎么恢复」
