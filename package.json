@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-list-layered",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Composer model menu with a provider → model drill-down instead of one long flat list",
   "type": "module",
   "main": "index.js",

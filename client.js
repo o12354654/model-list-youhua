@@ -984,8 +984,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
     setQuery("");
     setHighlightedIndex(null);
     setProviderId(null);
-    if (currentChoice === void 0) paneFocus.current = "drill";
-    setPane(currentChoice === void 0 ? "model" : "root");
+    setPane("root");
     setOpen(true);
     reload();
   };

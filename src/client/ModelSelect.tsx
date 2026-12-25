@@ -277,8 +277,10 @@ export function ModelSelect(
     setQuery('')
     setHighlightedIndex(null)
     setProviderId(null)
-    if (currentChoice === undefined) paneFocus.current = 'drill'
-    setPane(currentChoice === undefined ? 'model' : 'root')
+    // Always enter the root pane: it owns the options slot ("启用模型列表优化"
+    // and other entries), so a new session without a model or one whose model
+    // has not loaded yet must not skip straight into the model list.
+    setPane('root')
     setOpen(true)
     reload()
   }
