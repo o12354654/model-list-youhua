@@ -13,7 +13,7 @@
  * unchanged, so 0.2.2-rc.5 and 0.3.x behaviour is identical to the original.
  */
 import { createElement, useId, type ReactNode } from 'react'
-import * as primitives from '@deepseek-ai/dsh-client-ui-primitives'
+import { primitives } from './primitives.ts'
 import css from './ModelSelect.module.css'
 
 // ---------------------------------------------------------------------------

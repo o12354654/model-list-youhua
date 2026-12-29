@@ -4,7 +4,7 @@
  * one group.
  */
 
-import { Button, IconInfoOutlineRegular, Switch, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button, IconInfoOutlineRegular, Switch, Tooltip } from './primitives.ts'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { layeredPreference, useLayered } from './layered.ts'
 import css from './LayeredToggle.module.css'

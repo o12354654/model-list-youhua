@@ -13,6 +13,12 @@ export interface ModelMenuPaneRef {
   title: string
 }
 
+/** Owner data for the Team icon contributed to the model seat (DSH 0.4+). */
+export interface ModelTeamIconOwner {
+  /** Icon edge length in CSS pixels. */
+  size: number
+}
+
 /** Catalog data for a model name inside the composer's existing controls. */
 export interface ModelLabelOwner {
   /** Provider identity and localized display name; contains no connection configuration. */
@@ -62,6 +68,13 @@ declare module '@deepseek-ai/dsh-client-ui-slots' {
       scope: 'session'
       inline: true
       owner: ModelLabelOwner
+    }
+    /** Inline Team indicator (DSH 0.4+); declared so contributors register cleanly. */
+    'conversation.input.model.teamIcon': {
+      kind: 'single'
+      scope: 'session'
+      inline: true
+      owner: ModelTeamIconOwner
     }
     /** Plugin-owned detail panes added in DSH 0.3.0; declared for coexistence. */
     'conversation.input.model.pane': {

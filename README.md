@@ -40,8 +40,8 @@
 
 ## 0.2.x 兼容
 
-单个 `client.js` 覆盖 DSH `0.2.0-rc.1` 起的所有 0.2.x 子版本（`engines.dsh:
->=0.2.0-rc.1 <0.4.0`），0.3.x 保持原样。0.2.x 的 `conversation.input.model`
+单个 `client.js` 覆盖 DSH `0.2.0-rc.1` 起的所有 0.2.x、0.3.x 与 0.4.x 子版本（`engines.dsh:
+>=0.2.0-rc.1 <0.5.0`）。0.2.x 的 `conversation.input.model`
 子槽分四个阶段演进，本插件统一「禁用官方 + 整包重提供座位」，自行声明
 `label` / `options` / `pane` 三个子槽，因此各阶段都可用：
 
@@ -99,21 +99,29 @@ dsh plugin add dsh-model-list-layered
 
 ## 兼容性
 
-同一个包同时支持 **DSH 0.2.2-rc.5** 与 **0.3.0-rc.1 ~ rc.3**，靠特性检测而非按版本分发两份产物：
+同一个包同时支持 **DSH 0.2.x、0.3.x 与 0.4.x**（已核对到 **0.4.0-rc.1**），靠特性检测而非按版本分发两份产物：
 
 - **0.2.2-rc.5**：开发基线，槽位 `conversation.input.model`、`src/client/` 里的官方选择器源码、
   `dsh.client.inject` 的包名都取自该版本；已在隔离实例里验证挂载、无 boot 警告。
 - **0.3.0-rc.1 ~ rc.3**：已按官方 0.3.0 系列的源码逐项静态核对适配点（rc.1 → rc.3 期间模型选择器相关源码无改动），
-  但**尚未在升级到 0.3.0 的实例上实机点过**（当前开发机仍是 0.2.2）。升级后如发现问题，请按下一节恢复，并反馈具体现象。
+  但**尚未在升级到 0.3.0 的实例上实机点过**。
+- **0.4.0-rc.1**：已按官方 0.4.0-rc.1 的模型选择器、设置页与 primitives/slots 源码逐项核对适配点，
+  但**尚未在升级到 0.4.0 的实例上实机点过**。升级后如发现问题，请按下一节恢复，并反馈具体现象。
 
-0.3.0 相对 0.2.2 的适配点（都在 `src/client/`，对 0.2.2 无副作用）：
+0.3.0 / 0.4.0 相对 0.2.2 的适配点（都在 `src/client/`，对 0.2.2 无副作用）：
 
+- **primitives 导入路径**：0.2.x 从包根导出组件；0.3.0 起包根变成空入口，真实组件移到 `./client`。
+  新增 `primitives.ts` 先试 `require('@deepseek-ai/dsh-client-ui-primitives/client')`，缺失时回退包根。
 - 模型目录 RPC 从 `remote.session.modelCatalog()` 迁到 `remote.models.catalog()`，调用点做特性检测，响应结构不变；
 - 0.3.0 新增的 `conversation.input.model.pane` 子槽一并声明，便于第三方详情面板插件共存；
 - 子会话选择改走 `remote.subagents.selectModelByUser`，普通会话沿用 `remote.session.selectModel`，老宿主回退到 `sessions.selectModel`；
 - 移植 0.3.0 的推理档位处理：DeepSeek 自有渠道隐藏 `off` 档（除非它就是模型默认档）。
+- **0.4.0 共享模型目录契约**：`ModelDirectoryResolver` 增加 `pickerGroups()`、`catalogState`、`readCatalog()`、`refreshCatalog()`，
+  并监听 `auxiliary-model/changed` 刷新目录，供官方设置页与其它选择器复用同一份目录。
+- **0.4.0 新增子槽与 portal**：声明 `conversation.input.model.teamIcon` 子槽避免第三方注册报
+  `SlotOwnershipError`；座位组件优先使用宿主传入的 `useDocumentPortal()`，老宿主继续走 `createPortal(..., document.body)`。
 
-`package.json` 的 `engines.dsh` 声明为 `>=0.2.0-rc.1 <0.4.0`，覆盖上表全部 0.2.x 及 0.3.0；有它时
+`package.json` 的 `engines.dsh` 声明为 `>=0.2.0-rc.1 <0.5.0`，覆盖 0.2.x、0.3.x 与 0.4.x；有它时
 peerDependencies 不再参与版本判定。
 
 本插件整包替代官方选择器，对 DSH 客户端内部结构敏感。大版本升级后如果模型菜单消失、或启动日志

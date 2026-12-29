@@ -10,3 +10,18 @@ export function orderModelProviders<T extends { readonly id: string }>(groups: r
     (left.id === 'deepseek-account' ? 0 : left.id === 'deepseek-official' ? 1 : 2)
       - (right.id === 'deepseek-account' ? 0 : right.id === 'deepseek-official' ? 1 : 2))
 }
+
+/**
+ * DSH 0.4's shared picker grouping: order like the composer and give the
+ * account provider its localized label.
+ * @param groups - provider groups in catalog order.
+ * @param accountName - localized account label.
+ * @returns ordered groups with the account name replaced.
+ */
+export function pickerGroups<T extends { readonly id: string; readonly name: string }>(
+  groups: readonly T[],
+  accountName: string,
+): T[] {
+  return orderModelProviders(groups).map(group =>
+    group.id === 'deepseek-account' ? { ...group, name: accountName } : group)
+}

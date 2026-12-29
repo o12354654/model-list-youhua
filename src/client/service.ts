@@ -18,9 +18,12 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { SessionBinding } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
+import type { ModelProviderGroup } from '@deepseek-ai/dsh-api-session-controller/types'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { RemoteResult } from '@deepseek-ai/dsh-typert-protocol'
 import { WeakMapWithValues } from './weak-map-with-values.ts'
-import { ModelCatalogDirectory } from './catalog.ts'
+import { ModelCatalogDirectory, type ModelCatalogState } from './catalog.ts'
+import { pickerGroups } from './provider-order.ts'
 import { ModelDirectory, modelSelectable } from './directory.ts'
 
 declare module '@deepseek-ai/cordis' {
@@ -37,7 +40,7 @@ interface LiveState {
 
 /** The `ctx.modelDirectories` session model-selection service. */
 export class ModelDirectoryResolver extends Service {
-  static inject = ['sessions', 'remote', 'remote.session']
+  static inject = ['locale', 'sessions', 'remote', 'remote.session']
 
   private readonly live: LiveState = { directories: new WeakMapWithValues() }
   private readonly catalog: ModelCatalogDirectory
@@ -62,12 +65,38 @@ export class ModelDirectoryResolver extends Service {
       this.catalog.resetGeneration()
       for (const directory of this.live.directories.values) directory.resetConnected()
     })
+    ctx.remote.$on('auxiliary-model/changed', () => { this.catalog.refresh() })
     ctx.remote.$on('llm/adapters-updated', () => { this.catalog.refresh() })
     ctx.remote.$on('llm/models-updated', () => { this.catalog.refresh() })
     ctx.remote.$on('settings/document-updated', () => { this.catalog.refresh() })
     ctx.remote.$on('credentials/record-updated', () => { this.catalog.refresh() })
     ctx.remote.$on('credentials/reference-updated', () => { this.catalog.refresh() })
   }
+
+  /**
+   * Present the same provider ordering and account label in the settings page
+   * and conversation controls (DSH 0.4's shared picker contract).
+   * @param groups - the catalog snapshot being rendered.
+   * @returns localized provider groups in display order.
+   */
+  pickerGroups(groups: readonly ModelProviderGroup[]): readonly ModelProviderGroup[] {
+    return pickerGroups(groups, this.ctx.locale.bind('model')('provider.account'))
+  }
+
+  /** Shared provider catalog snapshot, independent of the current Session. */
+  get catalogState() { return this.catalog.store }
+
+  /**
+   * Read the shared catalog without starting another discovery request.
+   * @returns the current result or error after any in-flight refresh settles.
+   */
+  readCatalog(): Promise<ModelCatalogState> { return this.catalog.read() }
+
+  /**
+   * Retry discovery for model selectors and settings pages.
+   * @returns settlement once the catalog holds the latest result or failure.
+   */
+  refreshCatalog(): Promise<void> { return this.catalog.refresh() }
 
   /**
    * Version-aware model-selection gate. 0.3.0 (detected by `remote.models`)

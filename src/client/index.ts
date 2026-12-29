@@ -24,7 +24,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
-import { IconDataOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconDataOutlineRegular } from './primitives.ts'
 import { createElement } from 'react'
 import type { ModelDirectoryState } from './directory.ts'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -194,6 +194,9 @@ export function apply(ctx: ClientContext): void {
           // declare it so third parties can register into it without a
           // SlotOwnershipError; our own menu does not use a detail pane.
           'conversation.input.model.pane': { kind: 'keyed', scope: 'session' },
+          // 0.4.0 added this single child for the Team indicator. Declaring it
+          // lets contributors register without SlotOwnershipError.
+          'conversation.input.model.teamIcon': { kind: 'single', scope: 'session', inline: true },
         },
         inject: (sessionId): ModelSelectInjected => {
           const directory = models.directoryFor(sessionId)

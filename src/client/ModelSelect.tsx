@@ -27,10 +27,10 @@
  * chevron, and each row whose value that selection carries shows one in place
  * of its check mark.
  */
-import { MenuSurface } from '@deepseek-ai/dsh-client-ui-primitives'
+import { MenuSurface } from './primitives.ts'
 import {
-  useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
-  type CSSProperties, type KeyboardEvent, type FocusEvent,
+  createElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  type CSSProperties, type KeyboardEvent, type FocusEvent, type ReactNode, type ComponentType,
 } from 'react'
 import { createPortal } from 'react-dom'
 import type { ModelReasoningEffort, ModelSelection } from '@deepseek-ai/dsh-api-remotes/client'
@@ -38,7 +38,7 @@ import {
   IconCheckOutlineRegular, IconChevronDownOutlineRegular, IconChevronLeftOutlineRegular,
   IconChevronRightOutlineRegular, IconCloseFillRegular, IconDataOutlineRegular,
   IconWarningOutlineRegular, Input, StateDot, Tag, Toast,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from './primitives.ts'
 // Four symbols are missing from some 0.2.x primitive builds; the shim prefers
 // the host's own symbol and falls back to a faithful local copy when absent.
 import { isMobileDevice, MenuGroup, observeStickyMenuGroups, rankByName } from './prim-compat'
@@ -75,14 +75,18 @@ interface EffortChoice {
  * @returns the trigger and, while open, the two-level menu.
  */
 export function ModelSelect(
-  { locked, directory, load, select, resolveText, t, renderSlot }:
+  { locked, directory, load, select, resolveText, t, renderSlot, useDocumentPortal }:
   ModelSelectInjected & Pick<PropsRuntime<'conversation.input.model'>, 'locked'> & PropsLocale<'model'>
-    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>,
+    & Omit<PropsRenderSlots<'conversation.input.model.label' | 'conversation.input.model.options' | 'conversation.input.model.pane'>, 'SessionProvider'>
+    & { useDocumentPortal?: () => ComponentType<{ children?: ReactNode }> },
 ) {
   const state = useSyncExternalStore(
     fn => directory.subscribe(fn),
     () => directory.getSnapshot(),
   )
+  // DSH 0.4 passes a host document portal hook; older hosts only offer the
+  // standard React portal into document.body.
+  const HostPortal = typeof useDocumentPortal === 'function' ? useDocumentPortal() : undefined
   const [open, setOpen] = useState(false)
   const [pane, setPane] = useState<Pane>('root')
   /** Provider whose models the model pane is showing, while layering is on. */
@@ -516,6 +520,10 @@ export function ModelSelect(
     </>
   )
 
+  const renderMenu = (content: ReactNode) => HostPortal !== undefined
+    ? createElement(HostPortal, null, content)
+    : createPortal(content, document.body)
+
   return (
     <div
       ref={rootRef}
@@ -562,7 +570,7 @@ export function ModelSelect(
       {/* Portaled to body (Menu primitive's portal mode) so the sidebar and
           column overflow clips cannot crop the card; synthetic events still
           bubble through this React subtree, keeping onKeyDown/onBlur live. */}
-      {open && createPortal(
+      {open && renderMenu(
         <MenuSurface
           ref={menuRef}
           id={`${id}-menu`}
@@ -797,7 +805,6 @@ export function ModelSelect(
             </div>
           )}
         </MenuSurface>,
-        document.body,
       )}
       {toast !== null && (
         <Toast

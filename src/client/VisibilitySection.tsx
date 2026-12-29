@@ -13,7 +13,7 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-ui-slots'
-import { IconChevronDownOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives'
+import { IconChevronDownOutlineRegular } from './primitives.ts'
 import type { ModelCatalogState } from './catalog.ts'
 import type { ModelDirectoryState } from './directory.ts'
 import clsx from './clsx.ts'

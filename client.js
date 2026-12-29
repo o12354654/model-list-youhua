@@ -18,11 +18,9 @@
     factory: (require) => {
       var module = { exports: {} }
       var exports = module.exports
-var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -36,14 +34,6 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/client/index.ts
@@ -55,7 +45,40 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_dsh_client_ui_primitives5 = require("@deepseek-ai/dsh-client-ui-primitives");
+
+// src/client/primitives.ts
+function loadPrimitives() {
+  const req = require;
+  try {
+    const client = req("@deepseek-ai/dsh-client-ui-primitives/client");
+    if (client !== void 0 && client !== null && typeof client === "object" && client.IconDataOutlineRegular !== void 0) {
+      return client;
+    }
+  } catch {
+  }
+  return req("@deepseek-ai/dsh-client-ui-primitives");
+}
+var primitives = loadPrimitives();
+var {
+  Button,
+  IconCheckOutlineRegular,
+  IconChevronDownOutlineRegular,
+  IconChevronLeftOutlineRegular,
+  IconChevronRightOutlineRegular,
+  IconCloseFillRegular,
+  IconDataOutlineRegular,
+  IconInfoOutlineRegular,
+  IconWarningOutlineRegular,
+  Input,
+  MenuSurface,
+  StateDot,
+  Switch,
+  Tag,
+  Toast,
+  Tooltip
+} = primitives;
+
+// src/client/index.ts
 var import_react7 = require("react");
 
 // src/client/service.ts
@@ -103,10 +126,30 @@ var WeakMapWithValues = class {
 
 // src/client/catalog.ts
 var import_dsh_client_store = require("@deepseek-ai/dsh-client-store");
+
+// src/client/compat.ts
+function optionalService(ctx, ...names) {
+  const host = ctx;
+  if (typeof host.get !== "function") return void 0;
+  for (const name of names) {
+    try {
+      const value = host.get(name, false);
+      if (value !== void 0 && value !== null) return value;
+    } catch {
+    }
+  }
+  return void 0;
+}
+function remoteModels(ctx) {
+  const models = optionalService(ctx, "remote.models", "remote:models");
+  return typeof models?.catalog === "function" ? models : void 0;
+}
+
+// src/client/catalog.ts
 var ModelCatalogDirectory = class {
   /**
-   * @param ctx - the providing plugin's context, whose `remote.session`
-   * namespace carries the Host-generation catalog.
+   * @param ctx - the providing plugin's context, whose `remote.models`
+   * (0.3+) or `remote.session` (0.2.x) namespace carries the Host-generation catalog.
    */
   constructor(ctx) {
     this.ctx = ctx;
@@ -129,6 +172,8 @@ var ModelCatalogDirectory = class {
   }
   generation = 0;
   inflight;
+  /** Readers follow the latest request even if an invalidation supersedes their own. */
+  pending;
   /**
    * Return the current generation's catalog, sharing its one in-flight load.
    * @returns the loaded global catalog.
@@ -138,12 +183,9 @@ var ModelCatalogDirectory = class {
     if (state.status === "ready" && state.value !== null) return Promise.resolve(state.value);
     if (this.inflight !== void 0) return this.inflight;
     const generation = this.generation;
-    this.store.update((draft) => {
-      draft.status = "loading";
-      draft.error = null;
-    });
-    const remote = this.ctx.remote;
-    const operation = (remote.models?.catalog() ?? this.ctx.remote.session.modelCatalog()).then((response) => {
+    const models = remoteModels(this.ctx);
+    const request = models !== void 0 ? models.catalog() : this.ctx.remote.session.modelCatalog();
+    const operation = request.then((response) => {
       if (!response.ok) {
         throw new Error(`${response.error.code}: ${response.error.message}`);
       }
@@ -165,10 +207,35 @@ var ModelCatalogDirectory = class {
       }
       throw error;
     }).finally(() => {
-      if (generation === this.generation && this.inflight === operation) this.inflight = void 0;
+      if (generation !== this.generation || this.inflight !== operation) return;
+      this.inflight = void 0;
+      this.pending?.resolve(this.store.getSnapshot());
+      this.pending = void 0;
     });
     this.inflight = operation;
+    if (this.pending === void 0) {
+      let resolve;
+      const promise = new Promise((done) => {
+        resolve = done;
+      });
+      this.pending = { promise, resolve };
+    }
+    this.store.update((draft) => {
+      draft.status = "loading";
+      draft.error = null;
+    });
     return operation;
+  }
+  /**
+   * Join the current read without retrying a failed catalog or invalidating a ready one.
+   * @returns The latest settled snapshot, including any discovery error.
+   */
+  read() {
+    if (this.store.getSnapshot().status === "idle") {
+      void this.load().catch(() => {
+      });
+    }
+    return this.pending?.promise ?? Promise.resolve(this.store.getSnapshot());
   }
   /**
    * Invalidate the loaded catalog; the next explicit menu read reloads it.
@@ -180,20 +247,29 @@ var ModelCatalogDirectory = class {
     const value = clear ? null : this.store.getSnapshot().value;
     this.store.set({ value, status: "idle", error: null });
   }
-  /** Invalidate and reload the catalog after a Host-side model input changes. */
-  refresh() {
+  /**
+   * Invalidate and reload the catalog after a Host-side model input changes.
+   * @returns Settlement after the latest read publishes its catalog or error.
+   */
+  async refresh() {
     this.invalidate();
-    void this.load().catch(() => {
-    });
+    await this.read();
   }
   /** Clear Host-specific values and load the replacement Host generation. */
   resetGeneration() {
     this.reasoning.clear();
     this.invalidate(true);
-    void this.load().catch(() => {
-    });
+    void this.read();
   }
 };
+
+// src/client/provider-order.ts
+function orderModelProviders(groups) {
+  return groups.toSorted((left, right) => (left.id === "deepseek-account" ? 0 : left.id === "deepseek-official" ? 1 : 2) - (right.id === "deepseek-account" ? 0 : right.id === "deepseek-official" ? 1 : 2));
+}
+function pickerGroups(groups, accountName) {
+  return orderModelProviders(groups).map((group) => group.id === "deepseek-account" ? { ...group, name: accountName } : group);
+}
 
 // src/client/directory.ts
 var import_dsh_client_store2 = require("@deepseek-ai/dsh-client-store");
@@ -372,7 +448,7 @@ function modelSelectionProjection(value) {
 
 // src/client/service.ts
 var ModelDirectoryResolver = class extends import_cordis.Service {
-  static inject = ["sessions", "remote", "remote.session"];
+  static inject = ["locale", "sessions", "remote", "remote.session"];
   live = { directories: new WeakMapWithValues() };
   catalog;
   /**
@@ -395,6 +471,9 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
       this.catalog.resetGeneration();
       for (const directory of this.live.directories.values) directory.resetConnected();
     });
+    ctx.remote.$on("auxiliary-model/changed", () => {
+      this.catalog.refresh();
+    });
     ctx.remote.$on("llm/adapters-updated", () => {
       this.catalog.refresh();
     });
@@ -410,6 +489,33 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
     ctx.remote.$on("credentials/reference-updated", () => {
       this.catalog.refresh();
     });
+  }
+  /**
+   * Present the same provider ordering and account label in the settings page
+   * and conversation controls (DSH 0.4's shared picker contract).
+   * @param groups - the catalog snapshot being rendered.
+   * @returns localized provider groups in display order.
+   */
+  pickerGroups(groups) {
+    return pickerGroups(groups, this.ctx.locale.bind("model")("provider.account"));
+  }
+  /** Shared provider catalog snapshot, independent of the current Session. */
+  get catalogState() {
+    return this.catalog.store;
+  }
+  /**
+   * Read the shared catalog without starting another discovery request.
+   * @returns the current result or error after any in-flight refresh settles.
+   */
+  readCatalog() {
+    return this.catalog.read();
+  }
+  /**
+   * Retry discovery for model selectors and settings pages.
+   * @returns settlement once the catalog holds the latest result or failure.
+   */
+  refreshCatalog() {
+    return this.catalog.refresh();
   }
   /**
    * Version-aware model-selection gate. 0.3.0 (detected by `remote.models`)
@@ -469,14 +575,11 @@ var ModelDirectoryResolver = class extends import_cordis.Service {
 };
 
 // src/client/ModelSelect.tsx
-var import_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
 var import_react4 = require("react");
 var import_react_dom = require("react-dom");
-var import_dsh_client_ui_primitives2 = require("@deepseek-ai/dsh-client-ui-primitives");
 
 // src/client/prim-compat.ts
 var import_react = require("react");
-var primitives = __toESM(require("@deepseek-ai/dsh-client-ui-primitives"), 1);
 
 // src/client/ModelSelect.module.css
 var ModelSelect_default = {
@@ -529,7 +632,7 @@ function fallbackIsMobileDevice() {
   mobileDevice = /Android|iPhone|iPad|iPod/i.test(userAgent) || platform === "MacIntel" && maxTouchPoints > 1;
   return mobileDevice;
 }
-var isMobileDevice2 = primitives.isMobileDevice ?? fallbackIsMobileDevice;
+var isMobileDevice = primitives.isMobileDevice ?? fallbackIsMobileDevice;
 function FallbackMenuGroup({ label, children }) {
   const headingId = (0, import_react.useId)();
   return (0, import_react.createElement)(
@@ -553,7 +656,7 @@ function FallbackMenuGroup({ label, children }) {
     children
   );
 }
-var MenuGroup2 = primitives.MenuGroup ?? FallbackMenuGroup;
+var MenuGroup = primitives.MenuGroup ?? FallbackMenuGroup;
 function fallbackObserveStickyMenuGroups(viewport) {
   const groups = Array.from(viewport.querySelectorAll(":scope > [data-menu-group]")).flatMap((section) => {
     const heading = section.querySelector(":scope > [data-menu-group-heading]");
@@ -633,7 +736,7 @@ function fallbackObserveStickyMenuGroups(viewport) {
     for (const { heading } of groups) if (heading.hasAttribute("data-stuck")) heading.removeAttribute("data-stuck");
   };
 }
-var observeStickyMenuGroups2 = primitives.observeStickyMenuGroups ?? fallbackObserveStickyMenuGroups;
+var observeStickyMenuGroups = primitives.observeStickyMenuGroups ?? fallbackObserveStickyMenuGroups;
 function boundaryBonus(name, index) {
   return index === 0 || name.charAt(index - 1) === "-" || name.charAt(index - 1) === "_" ? 8 : 0;
 }
@@ -687,7 +790,7 @@ function fallbackRankByName(items, rawQuery) {
   ranked.sort((left, right) => Number(right.prefix) - Number(left.prefix) || right.score - left.score || left.index - right.index);
   return ranked.map((match) => match.item);
 }
-var rankByName2 = primitives.rankByName ?? fallbackRankByName;
+var rankByName = primitives.rankByName ?? fallbackRankByName;
 
 // src/client/clsx.ts
 function append(out, value) {
@@ -741,11 +844,6 @@ var layeredPreference = {
 };
 function useLayered() {
   return (0, import_react2.useSyncExternalStore)(layeredPreference.subscribe, layeredPreference.getSnapshot);
-}
-
-// src/client/provider-order.ts
-function orderModelProviders(groups) {
-  return groups.toSorted((left, right) => (left.id === "deepseek-account" ? 0 : left.id === "deepseek-official" ? 1 : 2) - (right.id === "deepseek-account" ? 0 : right.id === "deepseek-official" ? 1 : 2));
 }
 
 // src/client/visibility.ts
@@ -840,11 +938,12 @@ function filterVisibleGroups(groups) {
 // src/client/ModelSelect.tsx
 var import_jsx_runtime = require("react/jsx-runtime");
 var OFF_HIDDEN_PROVIDERS = /* @__PURE__ */ new Set(["deepseek-account", "deepseek-official"]);
-function ModelSelect({ locked, directory, load, select, resolveText, t, renderSlot }) {
+function ModelSelect({ locked, directory, load, select, resolveText, t, renderSlot, useDocumentPortal }) {
   const state = (0, import_react4.useSyncExternalStore)(
     (fn) => directory.subscribe(fn),
     () => directory.getSnapshot()
   );
+  const HostPortal = typeof useDocumentPortal === "function" ? useDocumentPortal() : void 0;
   const [open, setOpen] = (0, import_react4.useState)(false);
   const [pane, setPane] = (0, import_react4.useState)("root");
   const [providerId, setProviderId] = (0, import_react4.useState)(null);
@@ -892,7 +991,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
   const showSearch = (layered && providerId !== null ? scopeGroups[0]?.models.length ?? 0 : visibleModelCount) > 4;
   const filteredGroups = (0, import_react4.useMemo)(() => scopeGroups.map((group) => ({
     ...group,
-    models: rankByName2(group.models, showSearch ? query.trim() : "")
+    models: rankByName(group.models, showSearch ? query.trim() : "")
   })).filter((group) => group.models.length > 0), [scopeGroups, query, showSearch]);
   const visibleModels = (0, import_react4.useMemo)(() => filteredGroups.flatMap((group) => group.models.map((model) => ({
     provider: group.id,
@@ -956,7 +1055,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
         if (menuRef.current?.contains(document.activeElement) !== true) (menuRef.current ?? triggerRef.current)?.focus();
         return;
       }
-      if (pane === "model" && showSearch && !isMobileDevice2()) {
+      if (pane === "model" && showSearch && !isMobileDevice()) {
         searchRef.current?.focus();
         return;
       }
@@ -971,7 +1070,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
   (0, import_react4.useEffect)(() => {
     const viewport = groupsRef.current;
     if (viewport === null) return;
-    return observeStickyMenuGroups2(viewport);
+    return observeStickyMenuGroups(viewport);
   }, [open, pane, filteredGroups]);
   (0, import_react4.useLayoutEffect)(() => {
     if (open && pane === "model" && activeModelIndex >= 0) {
@@ -1140,13 +1239,13 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
   }, {
     fallback: model.badge === void 0 ? model.name : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: ModelSelect_default.badgedName, children: [
       placement === "trigger" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.Tag, { className: ModelSelect_default.badge, tone: model.badge.tone, children: resolveText(model.badge.text) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: ModelSelect_default.badge, tone: model.badge.tone, children: resolveText(model.badge.text) }),
         " "
       ] }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.badgedNameText, children: model.name }),
       placement === "trigger" ? null : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         " ",
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.Tag, { className: ModelSelect_default.badge, tone: model.badge.tone, children: resolveText(model.badge.text) })
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Tag, { className: ModelSelect_default.badge, tone: model.badge.tone, children: resolveText(model.badge.text) })
       ] })
     ] })
   }) });
@@ -1169,6 +1268,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: ModelSelect_default.retry, onClick: reload, children: t("retry") })
     ] }, failure.id))
   ] });
+  const renderMenu = (content) => HostPortal !== void 0 ? (0, import_react4.createElement)(HostPortal, null, content) : (0, import_react_dom.createPortal)(content, document.body);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
     "div",
     {
@@ -1206,16 +1306,16 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
               }
             },
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconDataOutlineRegular, { className: ModelSelect_default.triggerIcon, size: 16 }),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconDataOutlineRegular, { className: ModelSelect_default.triggerIcon, size: 16 }),
               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.triggerLabel, children: currentChoice === void 0 ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, "trigger", true) }),
               effortLabel !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.triggerEffort, children: effortLabel }),
-              busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.StateDot, { state: "ongoing" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconChevronDownOutlineRegular, { className: clsx(ModelSelect_default.chevron, open && ModelSelect_default.chevronOpen) })
+              busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateDot, { state: "ongoing" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronDownOutlineRegular, { className: clsx(ModelSelect_default.chevron, open && ModelSelect_default.chevronOpen) })
             ]
           }
         ),
-        open && (0, import_react_dom.createPortal)(
+        open && renderMenu(
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-            import_dsh_client_ui_primitives.MenuSurface,
+            MenuSurface,
             {
               ref: menuRef,
               id: `${id}-menu`,
@@ -1231,14 +1331,14 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                   }, children: [
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.cellLabel, children: t("menu.model") }),
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.cellValue, children: currentChoice === void 0 ? modelLabel : renderModelLabel(currentChoice.group.provider, currentChoice.model, "menu", true) }),
-                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
                   ] }),
                   reasoning !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { ref: itemRef(), type: "button", role: "menuitem", className: ModelSelect_default.cell, onClick: () => {
                     drill("effort");
                   }, children: [
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.cellLabel, children: t("menu.effort") }),
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.cellValue, children: effortLabel }),
-                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
+                    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
                   ] }),
                   renderSlot("conversation.input.model.options", {
                     locked: locked || busy,
@@ -1286,7 +1386,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.optionCopy, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.modelName, children: group.provider.name }) }),
                             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: ModelSelect_default.providerMeta, children: [
                               /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.providerCount, children: group.models.length }),
-                              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
+                              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronRightOutlineRegular, { className: ModelSelect_default.cellChevron })
                             ] })
                           ]
                         },
@@ -1309,14 +1409,14 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                         back("model");
                       },
                       children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconChevronLeftOutlineRegular, { className: ModelSelect_default.cellChevron }),
+                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconChevronLeftOutlineRegular, { className: ModelSelect_default.cellChevron }),
                         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.cellLabel, children: t("menu.back") })
                       ]
                     }
                   ),
                   showSearch && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: ModelSelect_default.searchRow, children: [
                     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                      import_dsh_client_ui_primitives2.Input,
+                      Input,
                       {
                         ref: searchRef,
                         className: clsx(ModelSelect_default.search, query !== "" && ModelSelect_default.searchWithQuery),
@@ -1344,7 +1444,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                           changeQuery("");
                           searchRef.current?.focus();
                         },
-                        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconCloseFillRegular, {})
+                        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCloseFillRegular, {})
                       }
                     )
                   ] }),
@@ -1359,7 +1459,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                       "aria-label": t("menu.model"),
                       hidden: filteredGroups.length === 0,
                       children: filteredGroups.map((group) => {
-                        return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuGroup2, { label: group.provider.name, children: group.models.map((model) => {
+                        return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuGroup, { label: group.provider.name, children: group.models.map((model) => {
                           const index = modelIndex++;
                           const selected = state.current?.provider === group.id && state.current.model === model.id;
                           return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
@@ -1393,7 +1493,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                               },
                               children: [
                                 /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.optionCopy, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.modelName, children: renderModelLabel(group.provider, model, "option", selected) }) }),
-                                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.check, children: pending?.provider === group.id && pending.model === model.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.StateDot, { state: "ongoing" }) : selected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconCheckOutlineRegular, {}) : null })
+                                /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.check, children: pending?.provider === group.id && pending.model === model.id ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateDot, { state: "ongoing" }) : selected ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })
                               ]
                             },
                             model.id
@@ -1423,7 +1523,7 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                       },
                       children: [
                         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.optionCopy, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.modelName, children: level.label }) }),
-                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.check, children: pending !== null && pending.provider === state.current?.provider && pending.model === state.current.model && pending.reasoningEffort === level.effort ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.StateDot, { state: "ongoing" }) : effectiveEffort === level.effort ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconCheckOutlineRegular, {}) : null })
+                        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: ModelSelect_default.check, children: pending !== null && pending.provider === state.current?.provider && pending.model === state.current.model && pending.reasoningEffort === level.effort ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StateDot, { state: "ongoing" }) : effectiveEffort === level.effort ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconCheckOutlineRegular, {}) : null })
                       ]
                     },
                     level.key
@@ -1441,14 +1541,13 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
                 }, { entryKey: pane.pane.key }) })
               ]
             }
-          ),
-          document.body
+          )
         ),
         toast !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          import_dsh_client_ui_primitives2.Toast,
+          Toast,
           {
             text: toast.text,
-            icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_dsh_client_ui_primitives2.IconWarningOutlineRegular, {}),
+            icon: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IconWarningOutlineRegular, {}),
             anchor: rootRef.current?.closest("[data-composer-card]") ?? null,
             onDone: () => {
               setToast(null);
@@ -1460,9 +1559,6 @@ function ModelSelect({ locked, directory, load, select, resolveText, t, renderSl
     }
   );
 }
-
-// src/client/LayeredToggle.tsx
-var import_dsh_client_ui_primitives3 = require("@deepseek-ai/dsh-client-ui-primitives");
 
 // src/client/LayeredToggle.module.css
 var LayeredToggle_default = {
@@ -1479,10 +1575,10 @@ function LayeredToggle({ locked, t }) {
   return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: LayeredToggle_default.row, children: [
     /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: LayeredToggle_default.label, children: [
       /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("options.layered.label") }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives3.Tooltip, { label: t("options.layered.description"), side: "top", delayMs: 300, maxWidth: 300, portal: true, openOnClick: true, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives3.Button, { variant: "ghost", size: "sm", className: LayeredToggle_default.infoButton, "aria-label": t("options.layered.info"), children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(import_dsh_client_ui_primitives3.IconInfoOutlineRegular, { size: 11, "aria-hidden": "true" }) }) })
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Tooltip, { label: t("options.layered.description"), side: "top", delayMs: 300, maxWidth: 300, portal: true, openOnClick: true, children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Button, { variant: "ghost", size: "sm", className: LayeredToggle_default.infoButton, "aria-label": t("options.layered.info"), children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(IconInfoOutlineRegular, { size: 11, "aria-hidden": "true" }) }) })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-      import_dsh_client_ui_primitives3.Switch,
+      Switch,
       {
         className: LayeredToggle_default.toggle,
         checked: enabled2,
@@ -1518,7 +1614,6 @@ var RowBoundary = class extends import_react5.Component {
 
 // src/client/VisibilitySection.tsx
 var import_react6 = require("react");
-var import_dsh_client_ui_primitives4 = require("@deepseek-ai/dsh-client-ui-primitives");
 
 // src/client/VisibilitySection.module.css
 var VisibilitySection_default = {
@@ -1631,7 +1726,7 @@ function VisibilitySection({ catalog, load, t, activeDirectory }) {
                 /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: VisibilitySection_default.providerName, children: name }),
                 /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: VisibilitySection_default.providerCount, children: t("settings.providerCount", { visible, total }) }),
                 group.models.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
-                  import_dsh_client_ui_primitives4.IconChevronDownOutlineRegular,
+                  IconChevronDownOutlineRegular,
                   {
                     className: clsx(VisibilitySection_default.chevron, !isExpanded && VisibilitySection_default.chevronCollapsed),
                     size: 14
@@ -2060,7 +2155,7 @@ function apply(ctx) {
       name: "model",
       label: () => t("command.label"),
       description: () => t("command.description"),
-      icon: import_dsh_client_ui_primitives5.IconDataOutlineRegular,
+      icon: IconDataOutlineRegular,
       available: (session) => models.isSelectable(session.sessionId),
       ui: {
         kind: "popupSelect",
@@ -2106,7 +2201,10 @@ function apply(ctx) {
           // 0.3.0 added this keyed child for plugin-owned detail panes. We only
           // declare it so third parties can register into it without a
           // SlotOwnershipError; our own menu does not use a detail pane.
-          "conversation.input.model.pane": { kind: "keyed", scope: "session" }
+          "conversation.input.model.pane": { kind: "keyed", scope: "session" },
+          // 0.4.0 added this single child for the Team indicator. Declaring it
+          // lets contributors register without SlotOwnershipError.
+          "conversation.input.model.teamIcon": { kind: "single", scope: "session", inline: true }
         },
         inject: (sessionId) => {
           const directory = models.directoryFor(sessionId);
